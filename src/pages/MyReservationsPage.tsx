@@ -106,8 +106,8 @@ const getStatusBadge = (status: string) => {
       };
     case "cancelled":
       return {
-        bg: "bg-red-100",
-        text: "text-red-700",
+        bg: "bg-gray-100",
+        text: "text-gray-600",
         label: "Cancelled",
       };
     default:
