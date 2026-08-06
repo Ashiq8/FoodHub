@@ -12,3 +12,7 @@ export { default as FavoritesPage } from "./FavoritesPage";
 export { default as ProfilePage } from "./ProfilePage";
 export { default as DriverLoginPage } from "./DriverLoginPage";
 export { default as DriverDashboardPage } from "./DriverDashboardPage";
+export { default as DriverOrdersPage } from "./DriverOrdersPage";
+export { default as DriverEarningsPage } from "./DriverEarningsPage";
+export { default as DriverHistoryPage } from "./DriverHistoryPage";
+export { default as DriverProfilePage } from "./DriverProfilePage";
