@@ -1,83 +1,69 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import type { User } from "@/types";
-import { supabase } from "@/supabase/client";
+import { createContext, useContext, useState, type ReactNode } from "react";
 
+// User type
+interface User {
+  id: string;
+  email: string;
+  name: string;
+  avatar?: string;
+}
+
+// Auth context type
 interface AuthContextType {
   user: User | null;
+  isAuthenticated: boolean;
   isLoading: boolean;
-  signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string, name?: string) => Promise<void>;
-  signOut: () => Promise<void>;
+  login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// Mock user for demo
+const mockUser: User = {
+  id: "demo-user-001",
+  email: "demo@foodhub.com",
+  name: "Demo User",
+  avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
+};
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
 
-  useEffect(() => {
-    if (!supabase) {
+  // Mock login function
+  const login = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
+    setIsLoading(true);
+    
+    // Simulate network delay
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    // Check mock credentials
+    if (email === "demo@foodhub.com" && password === "foodhub123") {
+      setUser(mockUser);
       setIsLoading(false);
-      return;
+      return { success: true };
     }
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) {
-        setUser({
-          id: session.user.id,
-          email: session.user.email ?? "",
-          name: session.user.user_metadata?.name,
-          avatar: session.user.user_metadata?.avatar_url,
-          created_at: session.user.created_at,
-        });
-      }
-      setIsLoading(false);
-    });
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) {
-        setUser({
-          id: session.user.id,
-          email: session.user.email ?? "",
-          name: session.user.user_metadata?.name,
-          avatar: session.user.user_metadata?.avatar_url,
-          created_at: session.user.created_at,
-        });
-      } else {
-        setUser(null);
-      }
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
-
-  const signIn = async (email: string, password: string) => {
-    if (!supabase) throw new Error("Supabase client not initialized");
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw error;
+    setIsLoading(false);
+    return { success: false, error: "Invalid email or password." };
   };
 
-  const signUp = async (email: string, password: string, name?: string) => {
-    if (!supabase) throw new Error("Supabase client not initialized");
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { name } },
-    });
-    if (error) throw error;
-  };
-
-  const signOut = async () => {
-    if (!supabase) throw new Error("Supabase client not initialized");
-    const { error } = await supabase.auth.signOut();
-    if (error) throw error;
+  // Mock logout function
+  const logout = () => {
+    setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, signIn, signUp, signOut }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        isAuthenticated: user !== null,
+        isLoading,
+        login,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

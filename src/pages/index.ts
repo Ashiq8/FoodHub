@@ -1,11 +1,11 @@
 export { HomePage } from "./HomePage";
-export { LoginPage } from "./LoginPage";
 export { NotFoundPage } from "./NotFoundPage";
 export { RegisterPage } from "./RegisterPage";
 export { default as RestaurantListingPage } from "./RestaurantListingPage";
 export { default as RestaurantDetailsPage } from "./RestaurantDetailsPage";
 export { default as ReservationPage } from "./ReservationPage";
 export { default as ReservationSuccessPage } from "./ReservationSuccessPage";
+export { default as ReservationDetailsPage } from "./ReservationDetailsPage";
 export { default as CartPage } from "./CartPage";
 export { default as CheckoutPage } from "./CheckoutPage";
 export { default as OrderSuccessPage } from "./OrderSuccessPage";
@@ -18,3 +18,4 @@ export { default as DriverOrdersPage } from "./DriverOrdersPage";
 export { default as DriverEarningsPage } from "./DriverEarningsPage";
 export { default as DriverHistoryPage } from "./DriverHistoryPage";
 export { default as DriverProfilePage } from "./DriverProfilePage";
+export { default as LoginPage } from "./LoginPage";

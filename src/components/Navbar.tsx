@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Menu, X, Search, ShoppingCart, User, ClipboardList, Heart } from "lucide-react";
+import { Menu, X, Search, ShoppingCart, User, ClipboardList, Heart, LogIn } from "lucide-react";
 import { Button } from "@/components/Button";
 import { cn } from "@/lib/utils";
 import { useCart } from "@/contexts/CartContext";
 import { useFavorites } from "@/contexts/FavoritesContext";
+import { useAuth } from "@/contexts/AuthContext";
 
 const navLinks = [
   { name: "Home", href: "/" },
@@ -20,9 +21,19 @@ export function Navbar() {
   const navigate = useNavigate();
   const { totalItems } = useCart();
   const { favoritesCount } = useFavorites();
+  const { isAuthenticated, logout } = useAuth();
 
   const handleCartClick = () => {
     navigate("/cart");
+  };
+
+  const handleLoginClick = () => {
+    navigate("/login");
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate("/");
   };
 
   return (
@@ -97,13 +108,35 @@ export function Navbar() {
               )}
             </button>
 
-            {/* Profile / Sign In */}
-            <Link to="/profile">
-              <Button variant="outline" size="sm" className="hidden md:flex">
-                <User className="mr-2 h-4 w-4" />
-                Profile
+            {/* Login / Profile / Logout */}
+            {isAuthenticated ? (
+              <>
+                <Link to="/profile">
+                  <Button variant="outline" size="sm" className="hidden md:flex">
+                    <User className="mr-2 h-4 w-4" />
+                    Profile
+                  </Button>
+                </Link>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleLogout}
+                  className="hidden md:flex text-red-600 hover:text-red-700 hover:bg-red-50"
+                >
+                  Logout
+                </Button>
+              </>
+            ) : (
+              <Button
+                variant="default"
+                size="sm"
+                onClick={handleLoginClick}
+                className="hidden md:flex bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700"
+              >
+                <LogIn className="mr-2 h-4 w-4" />
+                Login
               </Button>
-            </Link>
+            )}
 
             {/* Mobile Menu Button */}
             <Button
@@ -205,6 +238,40 @@ export function Navbar() {
                 </span>
               )}
             </Link>
+
+            {/* Mobile Login / Profile */}
+            {isAuthenticated ? (
+              <>
+                <Link
+                  to="/profile"
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center gap-2 rounded-lg px-4 py-3 text-base font-medium text-foreground transition-colors hover:bg-muted"
+                >
+                  <User className="h-5 w-5" />
+                  Profile
+                </Link>
+                <button
+                  onClick={() => {
+                    handleLogout();
+                    setIsOpen(false);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-4 py-3 text-base font-medium text-red-600 transition-colors hover:bg-red-50"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => {
+                  handleLoginClick();
+                  setIsOpen(false);
+                }}
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-orange-500 to-orange-600 px-4 py-3 text-base font-semibold text-white transition-all hover:from-orange-600 hover:to-orange-700"
+              >
+                <LogIn className="h-5 w-5" />
+                Login
+              </button>
+            )}
           </div>
         </div>
       </div>

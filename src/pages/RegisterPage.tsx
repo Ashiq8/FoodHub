@@ -1,109 +1,52 @@
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { Link } from "react-router-dom";
-import { toast } from "sonner";
-import { Button } from "@/components/Button";
-import { Input } from "@/components/Input";
-import { Label } from "@/components/Label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/Card";
-import { useAuth } from "@/contexts";
-
-const registerSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Invalid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
-  confirmPassword: z.string(),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: "Passwords don't match",
-  path: ["confirmPassword"],
-});
-
-type RegisterForm = z.infer<typeof registerSchema>;
+import { UtensilsCrossed, UserPlus } from "lucide-react";
 
 export function RegisterPage() {
-  const { signUp } = useAuth();
-
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<RegisterForm>({
-    resolver: zodResolver(registerSchema),
-  });
-
-  const onSubmit = async (data: RegisterForm) => {
-    try {
-      await signUp(data.email, data.password, data.name);
-      toast.success("Account created successfully!");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to create account");
-    }
-  };
-
   return (
     <div className="flex min-h-[80vh] items-center justify-center px-4 py-12">
-      <Card className="w-full max-w-md">
-        <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl">Create an account</CardTitle>
-          <CardDescription>
-            Enter your information below to create your account
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="name">Name</Label>
-              <Input
-                id="name"
-                type="text"
-                placeholder="John Doe"
-                {...register("name")}
-                error={errors.name?.message}
-              />
+      <div className="w-full max-w-md">
+        {/* Card */}
+        <div className="overflow-hidden rounded-3xl bg-white shadow-xl">
+          {/* Header with branding */}
+          <div className="bg-gradient-to-r from-orange-500 to-orange-600 px-8 py-10 text-center">
+            {/* Logo */}
+            <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-lg">
+              <UtensilsCrossed className="h-8 w-8 text-orange-500" />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="you@example.com"
-                {...register("email")}
-                error={errors.email?.message}
-              />
+            <h1 className="mb-2 text-3xl font-bold text-white">FoodHub</h1>
+            <h2 className="text-xl font-semibold text-white/90">Create Account</h2>
+            <p className="mt-2 text-white/80">Join FoodHub for delicious meals delivered to your door.</p>
+          </div>
+
+          {/* Content */}
+          <div className="px-8 py-8 text-center">
+            <div className="mb-6">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-orange-100">
+                <UserPlus className="h-8 w-8 text-orange-500" />
+              </div>
+              <h3 className="mb-2 text-lg font-semibold text-foreground">Registration Coming Soon</h3>
+              <p className="text-sm text-muted-foreground">
+                Account registration is not available yet. Please use the demo account to explore FoodHub.
+              </p>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="Create a password"
-                {...register("password")}
-                error={errors.password?.message}
-              />
+
+            {/* Demo Credentials */}
+            <div className="mb-6 rounded-2xl bg-orange-50 p-4">
+              <p className="text-sm font-medium text-orange-700">Demo Account:</p>
+              <p className="text-sm text-orange-600">demo@foodhub.com</p>
+              <p className="text-sm text-orange-600">foodhub123</p>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm Password</Label>
-              <Input
-                id="confirmPassword"
-                type="password"
-                placeholder="Confirm your password"
-                {...register("confirmPassword")}
-                error={errors.confirmPassword?.message}
-              />
-            </div>
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? "Creating account..." : "Create Account"}
-            </Button>
-          </form>
-          <div className="mt-4 text-center text-sm">
-            Already have an account?{" "}
-            <Link to="/login" className="text-primary hover:underline">
-              Sign in
+
+            {/* Back to Login */}
+            <Link
+              to="/login"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 py-3.5 font-semibold text-white shadow-lg transition-all hover:from-orange-600 hover:to-orange-700 hover:shadow-xl"
+            >
+              Back to Login
             </Link>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }
