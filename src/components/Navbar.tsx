@@ -63,7 +63,7 @@ export function Navbar() {
 
             {/* Cart Button */}
             <button
-              onClick={() => navigate("/#/cart")}
+              onClick={() => navigate("/cart")}
               className="relative rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <ShoppingCart className="h-5 w-5" />
