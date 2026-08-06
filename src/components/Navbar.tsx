@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Menu, X, Search, ShoppingCart, User } from "lucide-react";
 import { Button } from "@/components/Button";
 import { cn } from "@/lib/utils";
+import { useCart } from "@/contexts/CartContext";
 
 const navLinks = [
   { name: "Home", href: "/" },
@@ -14,6 +15,8 @@ const navLinks = [
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const navigate = useNavigate();
+  const { totalItems } = useCart();
 
   return (
     <header className="sticky top-0 z-50 bg-white shadow-sm">
@@ -59,12 +62,17 @@ export function Navbar() {
             </Button>
 
             {/* Cart Button */}
-            <Button variant="ghost" size="icon" className="relative">
+            <button
+              onClick={() => navigate("/#/cart")}
+              className="relative rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
               <ShoppingCart className="h-5 w-5" />
-              <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
-                3
-              </span>
-            </Button>
+              {totalItems > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-primary px-1 text-xs font-bold text-white animate-bounce-in">
+                  {totalItems > 99 ? "99+" : totalItems}
+                </span>
+              )}
+            </button>
 
             {/* Sign In */}
             <Link to="/login">
@@ -141,6 +149,23 @@ export function Navbar() {
                 {link.name}
               </Link>
             ))}
+            
+            {/* Mobile Cart Link */}
+            <Link
+              to="/cart"
+              onClick={() => setIsOpen(false)}
+              className="flex items-center justify-between rounded-lg px-4 py-3 text-base font-medium text-foreground transition-colors hover:bg-muted"
+            >
+              <span className="flex items-center gap-2">
+                <ShoppingCart className="h-5 w-5" />
+                Cart
+              </span>
+              {totalItems > 0 && (
+                <span className="flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-primary px-2 text-xs font-bold text-white">
+                  {totalItems}
+                </span>
+              )}
+            </Link>
           </div>
 
           {/* Mobile Auth Buttons */}

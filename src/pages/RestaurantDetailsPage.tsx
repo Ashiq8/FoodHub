@@ -1,15 +1,16 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   Star, Clock, Truck, MapPin, Heart, Share2, ArrowLeft,
   CircleDot, Shield, Utensils, ChevronDown, Plus,
-  ThumbsUp, BarChart3, ChefHat, Check
+  ThumbsUp, BarChart3, ChefHat, Check, ShoppingCart
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/Button";
 import { RestaurantCard } from "@/components/RestaurantCard";
 import restaurants from "@/data/restaurants.json";
 import menuItems from "@/data/menu-items.json";
+import { useCart, type MenuItem as CartMenuItem } from "@/contexts/CartContext";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -105,37 +106,6 @@ function generateReviews(restaurantName: string, rating: number): Review[] {
   return reviews.slice(0, Math.min(3 + Math.floor(rating), 6));
 }
 
-// ─── Cart state (simple in-memory) ────────────────────────────────────────────
-
-interface CartItem {
-  item: MenuItem;
-  qty: number;
-}
-
-const cartStore: CartItem[] = [];
-let cartListeners: Array<(cart: CartItem[]) => void> = [];
-
-function subscribeCart(fn: (cart: CartItem[]) => void) {
-  cartListeners.push(fn);
-  return () => {
-    cartListeners = cartListeners.filter((l) => l !== fn);
-  };
-}
-
-function notifyCart() {
-  cartListeners.forEach((fn) => fn([...cartStore]));
-}
-
-function addToCart(item: MenuItem) {
-  const existing = cartStore.find((c) => c.item.id === item.id);
-  if (existing) {
-    existing.qty += 1;
-  } else {
-    cartStore.push({ item, qty: 1 });
-  }
-  notifyCart();
-}
-
 // ─── Main component ────────────────────────────────────────────────────────────
 
 type Tab = "menu" | "reviews" | "info";
@@ -146,17 +116,14 @@ export default function RestaurantDetailsPage() {
 
   const restaurant = restaurants.find((r) => r.id === id)!
 
+  // Use the cart context
+  const { addItem, totalItems } = useCart();
+
   const [activeTab, setActiveTab] = useState<Tab>("menu");
   const [activeMenuCategory, setActiveMenuCategory] = useState("Recommended");
   const [isFavorite, setIsFavorite] = useState(false);
-  const [cart, setCart] = useState<CartItem[]>([]);
   const [addedItems, setAddedItems] = useState<Set<string>>(new Set());
   const [expandedCategory, setExpandedCategory] = useState<string | null>("Recommended");
-
-  // Subscribe to cart
-  useMemo(() => {
-    return subscribeCart(setCart);
-  }, []);
 
   if (!restaurant) {
     return (
@@ -170,7 +137,6 @@ export default function RestaurantDetailsPage() {
   }
 
   const reviews = generateReviews(restaurant.name, restaurant.rating);
-  const cartCount = cart.reduce((sum, c) => sum + c.qty, 0);
 
   // Similar restaurants (same cuisine, different id)
   const similarRestaurants = restaurants
@@ -182,7 +148,29 @@ export default function RestaurantDetailsPage() {
     .slice(0, 4);
 
   function handleAddToCart(item: MenuItem) {
-    addToCart(item);
+    // Convert to cart menu item format
+    const cartItem: CartMenuItem = {
+      id: item.id,
+      name: item.name,
+      description: item.description,
+      price: item.price,
+      veg: item.veg,
+      rating: item.rating,
+      prepTime: item.prepTime,
+      image: item.image,
+      popular: item.popular,
+    };
+
+    // Add to cart with restaurant info
+    addItem(cartItem, {
+      id: restaurant.id,
+      name: restaurant.name,
+      image: restaurant.image,
+      logo: restaurant.logo,
+      deliveryFee: restaurant.deliveryFee,
+    });
+
+    // Show added animation
     setAddedItems((prev) => new Set(prev).add(item.id));
     setTimeout(() => {
       setAddedItems((prev) => {
@@ -251,12 +239,13 @@ export default function RestaurantDetailsPage() {
         </div>
 
         {/* Cart badge */}
-        {cartCount > 0 && (
+        {totalItems > 0 && (
           <button
-            onClick={() => alert(`${cartCount} item(s) in cart`)}
-            className="absolute bottom-4 right-4 flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-lg transition-transform hover:scale-105"
+            onClick={() => navigate("/#/cart")}
+            className="absolute bottom-4 right-4 flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-lg transition-transform hover:scale-105 animate-bounce-in"
           >
-            <span>View Cart ({cartCount})</span>
+            <ShoppingCart className="h-4 w-4" />
+            <span>View Cart ({totalItems})</span>
           </button>
         )}
 
@@ -613,8 +602,8 @@ export default function RestaurantDetailsPage() {
                 About
               </h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                {restaurant.name} is a popular dining destination known for its authentic{" "}
-                {restaurant.cuisine} cuisine. With a rating of {restaurant.rating} stars from{" "}
+                {restaurant.name} is a popular dining destination known for its authentic {" "}
+                {restaurant.cuisine} cuisine. With a rating of {restaurant.rating} stars from {" "}
                 {restaurant.reviewCount?.toLocaleString() ?? 0} happy customers, we are committed
                 to delivering fresh, hygienic, and delicious food right to your doorstep.
               </p>
@@ -729,10 +718,10 @@ export default function RestaurantDetailsPage() {
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-white p-3 shadow-lg lg:hidden">
         <Button
           className="w-full gap-2"
-          onClick={() => alert(`${cartCount} item(s) in your cart`)}
+          onClick={() => navigate("/#/cart")}
         >
-          <Utensils className="h-4 w-4" />
-          {cartCount > 0 ? `View Cart (${cartCount})` : "Add items to cart"}
+          <ShoppingCart className="h-4 w-4" />
+          {totalItems > 0 ? `View Cart (${totalItems})` : "Add items to cart"}
         </Button>
       </div>
     </div>
