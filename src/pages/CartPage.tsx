@@ -38,7 +38,8 @@ export default function CartPage() {
     const totalItems = items.reduce((sum, cartItem) => sum + cartItem.quantity, 0);
     
     const handleCheckout = () => {
-        console.log("CHECKOUT CLICKED");
+        console.log("REAL CHECKOUT BUTTON");
+        alert("Button clicked");
         navigate("/checkout");
     };
     
@@ -280,20 +281,8 @@ export default function CartPage() {
                     </div>
                     
                     <button
+                        type="button"
                         onClick={handleCheckout}
-                        style={{ 
-                            width: "100%", 
-                            marginTop: 24,
-                            padding: "16px 24px",
-                            background: "#3b82f6",
-                            color: "white",
-                            border: "none",
-                            borderRadius: 12,
-                            fontSize: 16,
-                            fontWeight: 600,
-                            cursor: "pointer",
-                            boxShadow: "0 4px 6px rgba(59, 130, 246, 0.3)"
-                        }}
                     >
                         Proceed to Checkout
                     </button>
