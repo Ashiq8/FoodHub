@@ -5,6 +5,7 @@ interface User {
   id: string;
   email: string;
   name: string;
+  phone: string;
   avatar?: string;
 }
 
@@ -21,9 +22,10 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // Mock user for demo
 const mockUser: User = {
-  id: "demo-user-001",
+  id: "user-001",
   email: "demo@foodhub.com",
   name: "Demo User",
+  phone: "9876543210",
   avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
 };
 

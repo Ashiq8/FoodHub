@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Camera, Edit2, Mail, Phone, Calendar, User as UserIcon, MapPin, Plus, Pencil, Trash2, X } from "lucide-react";
 import { useProfile, type Address } from "@/contexts/ProfileContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/Button";
 
 export default function ProfilePage() {
+  const { user } = useAuth();
   const { profile, updateProfile, addresses, addAddress, updateAddress, deleteAddress } = useProfile();
   
   // Personal Info Modal state
@@ -16,9 +18,9 @@ export default function ProfilePage() {
   
   // Form state
   const [formData, setFormData] = useState({
-    name: profile.name,
-    email: profile.email,
-    phone: profile.phone,
+    name: user?.name || profile.name,
+    email: user?.email || profile.email,
+    phone: user?.phone || profile.phone,
     dob: profile.dob,
     gender: profile.gender,
   });
@@ -159,9 +161,9 @@ export default function ProfilePage() {
   // Handle cancel
   const handleCancel = () => {
     setFormData({
-      name: profile.name,
-      email: profile.email,
-      phone: profile.phone,
+      name: user?.name || profile.name,
+      email: user?.email || profile.email,
+      phone: user?.phone || profile.phone,
       dob: profile.dob,
       gender: profile.gender,
     });
@@ -273,7 +275,7 @@ export default function ProfilePage() {
               {profile.avatar ? (
                 <img
                   src={profile.avatar}
-                  alt={profile.name}
+                  alt={user?.name || profile.name || "Profile"}
                   className="h-32 w-32 rounded-full border-4 border-white object-cover shadow-lg"
                 />
               ) : (
@@ -292,9 +294,9 @@ export default function ProfilePage() {
 
             {/* Profile Info */}
             <div className="flex-1 text-center sm:text-left">
-              <h1 className="text-3xl font-bold text-white">{profile.name}</h1>
-              <p className="mt-1 text-lg text-white/90">{profile.email}</p>
-              <p className="mt-1 text-white/80">{profile.phone}</p>
+              <h1 className="text-3xl font-bold text-white">{user?.name || profile.name}</h1>
+              <p className="mt-1 text-lg text-white/90">{user?.email || profile.email}</p>
+              <p className="mt-1 text-white/80">{user?.phone || profile.phone}</p>
             </div>
           </div>
         </div>
@@ -325,7 +327,7 @@ export default function ProfilePage() {
               </div>
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Full Name</p>
-                <p className="text-base font-semibold text-foreground">{profile.name}</p>
+                <p className="text-base font-semibold text-foreground">{user?.name || profile.name}</p>
               </div>
             </div>
 
@@ -336,7 +338,7 @@ export default function ProfilePage() {
               </div>
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Email</p>
-                <p className="text-base font-semibold text-foreground">{profile.email}</p>
+                <p className="text-base font-semibold text-foreground">{user?.email || profile.email}</p>
               </div>
             </div>
 
@@ -347,7 +349,7 @@ export default function ProfilePage() {
               </div>
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Phone Number</p>
-                <p className="text-base font-semibold text-foreground">{profile.phone}</p>
+                <p className="text-base font-semibold text-foreground">{user?.phone || profile.phone}</p>
               </div>
             </div>
 
