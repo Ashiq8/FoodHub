@@ -2,7 +2,7 @@ import { HashRouter, Routes, Route } from "react-router-dom";
 import { MainLayout } from "@/layouts";
 import { CartProvider, FavoritesProvider, ProfileProvider } from "@/contexts";
 import { OrdersProvider } from "@/contexts/OrdersContext";
-import { HomePage, LoginPage, NotFoundPage, RegisterPage, CartPage, CheckoutPage, OrderSuccessPage, OrdersPage, FavoritesPage, ProfilePage } from "@/pages";
+import { HomePage, LoginPage, NotFoundPage, RegisterPage, CartPage, CheckoutPage, OrderSuccessPage, OrdersPage, FavoritesPage, ProfilePage, DriverLoginPage, DriverDashboardPage } from "@/pages";
 import RestaurantListingPage from "@/pages/RestaurantListingPage";
 import RestaurantDetailsPage from "@/pages/RestaurantDetailsPage";
 
@@ -28,6 +28,8 @@ function App() {
                   <Route path="register" element={<RegisterPage />} />
                   <Route path="*" element={<NotFoundPage />} />
                 </Route>
+                <Route path="/driver/login" element={<DriverLoginPage />} />
+                <Route path="/driver/dashboard" element={<DriverDashboardPage />} />
               </Routes>
             </HashRouter>
           </ProfileProvider>

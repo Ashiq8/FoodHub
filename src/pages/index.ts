@@ -10,3 +10,5 @@ export { default as OrderSuccessPage } from "./OrderSuccessPage";
 export { default as OrdersPage } from "./OrdersPage";
 export { default as FavoritesPage } from "./FavoritesPage";
 export { default as ProfilePage } from "./ProfilePage";
+export { default as DriverLoginPage } from "./DriverLoginPage";
+export { default as DriverDashboardPage } from "./DriverDashboardPage";
