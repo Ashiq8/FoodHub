@@ -47,10 +47,15 @@ export function Navbar() {
               <Link
                 key={link.name}
                 to={link.href}
-                className="flex items-center gap-1 text-sm font-medium text-foreground transition-colors hover:text-primary"
+                className={cn(
+                  "flex items-center gap-1 text-sm font-medium text-foreground transition-colors hover:text-primary",
+                  link.name === "My Orders" && "whitespace-nowrap"
+                )}
               >
-                {link.name === "My Orders" && <ClipboardList className="h-4 w-4" />}
-                {link.name}
+                {link.name === "My Orders" && <ClipboardList className="h-4 w-4 flex-shrink-0" />}
+                <span className={cn(link.name === "My Orders" && "whitespace-nowrap")}>
+                  {link.name}
+                </span>
               </Link>
             ))}
           </div>
