@@ -276,6 +276,7 @@ export default function MyReservationsPage() {
                     {/* Action Buttons */}
                     <div className="flex gap-2">
                       <button
+                        onClick={() => navigate(`/reservation/${reservation.id}`)}
                         className="flex-1 rounded-xl border-2 border-orange-200 bg-white px-3 py-2 text-sm font-semibold text-orange-600 transition-all hover:bg-orange-50"
                       >
                         View Details
