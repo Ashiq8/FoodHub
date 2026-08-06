@@ -2,7 +2,7 @@ import { HashRouter, Routes, Route } from "react-router-dom";
 import { MainLayout } from "@/layouts";
 import { CartProvider, FavoritesProvider, ProfileProvider } from "@/contexts";
 import { OrdersProvider } from "@/contexts/OrdersContext";
-import { HomePage, LoginPage, NotFoundPage, RegisterPage, CartPage, CheckoutPage, OrderSuccessPage, OrdersPage, FavoritesPage, ProfilePage, DriverLoginPage, DriverDashboardPage, DriverOrdersPage, DriverEarningsPage, DriverHistoryPage, DriverProfilePage } from "@/pages";
+import { HomePage, LoginPage, NotFoundPage, RegisterPage, ForgotPasswordPage, CartPage, CheckoutPage, OrderSuccessPage, OrdersPage, FavoritesPage, ProfilePage, DriverLoginPage, DriverDashboardPage, DriverOrdersPage, DriverEarningsPage, DriverHistoryPage, DriverProfilePage } from "@/pages";
 import RestaurantListingPage from "@/pages/RestaurantListingPage";
 import RestaurantDetailsPage from "@/pages/RestaurantDetailsPage";
 import ReservationPage from "@/pages/ReservationPage";
@@ -34,6 +34,7 @@ function App() {
                   <Route path="profile" element={<ProfilePage />} />
                   <Route path="login" element={<LoginPage />} />
                   <Route path="register" element={<RegisterPage />} />
+                  <Route path="forgot-password" element={<ForgotPasswordPage />} />
                   <Route path="*" element={<NotFoundPage />} />
                 </Route>
                 <Route path="/driver/login" element={<DriverLoginPage />} />

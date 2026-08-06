@@ -19,3 +19,4 @@ export { default as DriverEarningsPage } from "./DriverEarningsPage";
 export { default as DriverHistoryPage } from "./DriverHistoryPage";
 export { default as DriverProfilePage } from "./DriverProfilePage";
 export { default as LoginPage } from "./LoginPage";
+export { default as ForgotPasswordPage } from "./ForgotPasswordPage";
