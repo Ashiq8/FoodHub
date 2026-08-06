@@ -18,6 +18,11 @@ export function Navbar() {
   const navigate = useNavigate();
   const { totalItems } = useCart();
 
+  const handleCartClick = () => {
+    console.log("CART CLICKED");
+    navigate("/cart");
+  };
+
   return (
     <header className="sticky top-0 z-50 bg-white shadow-sm">
       {/* Top Bar */}
@@ -61,12 +66,9 @@ export function Navbar() {
               <Search className="h-5 w-5" />
             </Button>
 
-            {/* Cart Button - DEBUG VERSION */}
+            {/* Cart Button */}
             <button
-              onClick={() => {
-                console.log("🚨 REAL CART CLICK - src/components/Navbar.tsx");
-                navigate("/cart");
-              }}
+              onClick={handleCartClick}
               className="relative rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <ShoppingCart className="h-5 w-5" />
