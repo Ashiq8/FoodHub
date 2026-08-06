@@ -29,6 +29,17 @@
   --font-heading: "Inter", system-ui, sans-serif;
 }
 
+/* ─── Global Layout ─────────────────────────────────────────────────────────── */
+
+/* Prevent horizontal overflow on the root */
+html {
+  overflow-x: hidden;
+}
+
+body {
+  overflow-x: hidden;
+}
+
 /* ─── Cart Animations ─────────────────────────────────────────────────────────── */
 
 /* Slide in animation for adding items */

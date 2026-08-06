@@ -24,13 +24,13 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white shadow-sm">
+    <header className="sticky top-0 z-50 w-full bg-white shadow-sm">
       {/* Top Bar */}
       <div className="hidden bg-primary px-4 py-2 text-center text-sm text-primary-foreground md:block">
         🎉 Free delivery on your first order! Use code: <span className="font-semibold">WELCOME50</span>
       </div>
 
-      <nav className="container mx-auto px-4">
+      <nav className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2">
@@ -42,26 +42,23 @@ export function Navbar() {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden items-center gap-8 md:flex">
+          <div className="hidden items-center justify-center gap-6 lg:gap-8 xl:gap-10 md:flex">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
                 to={link.href}
                 className={cn(
-                  "flex items-center gap-1 text-sm font-medium text-foreground transition-colors hover:text-primary",
-                  link.name === "My Orders" && "whitespace-nowrap"
+                  "flex items-center gap-1 whitespace-nowrap text-sm font-medium text-foreground transition-colors hover:text-primary",
                 )}
               >
                 {link.name === "My Orders" && <ClipboardList className="h-4 w-4 flex-shrink-0" />}
-                <span className={cn(link.name === "My Orders" && "whitespace-nowrap")}>
-                  {link.name}
-                </span>
+                {link.name}
               </Link>
             ))}
           </div>
 
           {/* Right Icons */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             {/* Search Button */}
             <Button
               variant="ghost"
@@ -95,7 +92,7 @@ export function Navbar() {
 
             {/* Get Started */}
             <Link to="/register">
-              <Button size="sm" className="hidden bg-primary px-6 md:flex">
+              <Button size="sm" className="hidden bg-primary px-4 md:flex lg:px-6">
                 Get Started
               </Button>
             </Link>
@@ -112,7 +109,7 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Search Bar (Desktop) */}
+        {/* Search Bar (Mobile/Tablet) */}
         <div
           className={cn(
             "overflow-hidden transition-all duration-300 md:hidden",
