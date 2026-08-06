@@ -26,6 +26,7 @@ export function RestaurantCard({
   reviewCount,
   deliveryTime,
   deliveryFee,
+  distance,
   priceForTwo,
   image,
   logo,
@@ -42,7 +43,6 @@ export function RestaurantCard({
         className
       )}
     >
-      {/* Cover Image */}
       <div className="relative h-48 overflow-hidden">
         <img
           src={image}
@@ -51,7 +51,6 @@ export function RestaurantCard({
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
         
-        {/* Top Badges */}
         <div className="absolute left-4 top-4 flex flex-col gap-2">
           {featured && (
             <div className="flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white shadow-lg">
@@ -66,7 +65,6 @@ export function RestaurantCard({
           )}
         </div>
 
-        {/* Veg/Non-Veg Badge */}
         <div className="absolute right-4 top-4">
           {veg !== undefined && (
             <div className={cn(
@@ -81,7 +79,6 @@ export function RestaurantCard({
           )}
         </div>
 
-        {/* Logo */}
         <div className="absolute bottom-4 left-4 flex h-14 w-14 items-center justify-center rounded-full bg-white p-1 shadow-lg">
           <img
             src={logo}
@@ -91,7 +88,6 @@ export function RestaurantCard({
         </div>
       </div>
 
-      {/* Content */}
       <div className="p-4">
         <div className="mb-2 flex items-start justify-between">
           <div className="min-w-0 flex-1">
@@ -106,7 +102,6 @@ export function RestaurantCard({
           </div>
         </div>
 
-        {/* Info Row */}
         <div className="mb-2 flex items-center gap-4 text-sm text-muted-foreground">
           <div className="flex items-center gap-1">
             <Clock className="h-4 w-4" />
@@ -121,14 +116,12 @@ export function RestaurantCard({
           </div>
         </div>
 
-        {/* Price & Reviews Row */}
         <div className="flex items-center gap-3 text-sm">
           <span className="text-muted-foreground">{priceForTwo} for two</span>
           <span className="text-muted-foreground">•</span>
           <span className="text-muted-foreground">{reviewCount.toLocaleString()} reviews</span>
         </div>
 
-        {/* Veg Badge */}
         {veg && (
           <div className="mt-2 flex items-center gap-1">
             <Leaf className="h-3 w-3 text-green-600" />
