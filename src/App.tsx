@@ -6,6 +6,7 @@ import { HomePage, LoginPage, NotFoundPage, RegisterPage, CartPage, CheckoutPage
 import RestaurantListingPage from "@/pages/RestaurantListingPage";
 import RestaurantDetailsPage from "@/pages/RestaurantDetailsPage";
 import ReservationPage from "@/pages/ReservationPage";
+import ReservationSuccessPage from "@/pages/ReservationSuccessPage";
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
                   <Route path="restaurants" element={<RestaurantListingPage />} />
                   <Route path="restaurant/:id" element={<RestaurantDetailsPage />} />
                   <Route path="reservation/:restaurantId" element={<ReservationPage />} />
+                  <Route path="reservation-success" element={<ReservationSuccessPage />} />
                   <Route path="favorites" element={<FavoritesPage />} />
                   <Route path="cart" element={<CartPage />} />
                   <Route path="checkout" element={<CheckoutPage />} />

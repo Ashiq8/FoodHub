@@ -96,9 +96,16 @@ export default function ReservationPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (validateForm()) {
-      console.log("Reservation Ready", {
-        restaurant: restaurant?.name,
-        ...formData,
+      // Navigate to success page with reservation data in state
+      navigate("/reservation-success", {
+        state: {
+          restaurant: restaurant?.name,
+          date: formData.date,
+          time: formData.time,
+          guests: formData.guests,
+          occasion: formData.occasion || "Not specified",
+          phone: formData.phone,
+        },
       });
     }
   };
