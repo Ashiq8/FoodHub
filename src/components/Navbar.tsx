@@ -11,8 +11,7 @@ const navLinks = [
   { name: "Restaurants", href: "/restaurants" },
   { name: "Favorites", href: "/favorites" },
   { name: "My Orders", href: "/orders" },
-  { name: "About", href: "/about" },
-  { name: "Contact", href: "/contact" },
+  { name: "Profile", href: "/profile" },
 ];
 
 export function Navbar() {
@@ -67,7 +66,8 @@ export function Navbar() {
                   </>
                 )}
                 {link.name === "My Orders" && <ClipboardList className="h-4 w-4 flex-shrink-0" />}
-                {!link.name.includes("Favorites") && !link.name.includes("My Orders") && link.name}
+                {link.name === "Profile" && <User className="h-4 w-4" />}
+                {!link.name.includes("Favorites") && !link.name.includes("My Orders") && !link.name.includes("Profile") && link.name}
               </Link>
             ))}
           </div>
@@ -97,18 +97,11 @@ export function Navbar() {
               )}
             </button>
 
-            {/* Sign In */}
-            <Link to="/login">
+            {/* Profile / Sign In */}
+            <Link to="/profile">
               <Button variant="outline" size="sm" className="hidden md:flex">
                 <User className="mr-2 h-4 w-4" />
-                Sign In
-              </Button>
-            </Link>
-
-            {/* Get Started */}
-            <Link to="/register">
-              <Button size="sm" className="hidden bg-primary px-4 md:flex lg:px-6">
-                Get Started
+                Profile
               </Button>
             </Link>
 
@@ -186,7 +179,13 @@ export function Navbar() {
                     {link.name}
                   </>
                 )}
-                {!link.name.includes("Favorites") && !link.name.includes("My Orders") && link.name}
+                {link.name === "Profile" && (
+                  <>
+                    <User className="h-5 w-5" />
+                    {link.name}
+                  </>
+                )}
+                {!link.name.includes("Favorites") && !link.name.includes("My Orders") && !link.name.includes("Profile") && link.name}
               </Link>
             ))}
             
@@ -205,18 +204,6 @@ export function Navbar() {
                   {totalItems}
                 </span>
               )}
-            </Link>
-          </div>
-
-          {/* Mobile Auth Buttons */}
-          <div className="mt-4 flex flex-col gap-3 border-t pt-4">
-            <Link to="/login" onClick={() => setIsOpen(false)}>
-              <Button variant="outline" className="w-full">
-                Sign In
-              </Button>
-            </Link>
-            <Link to="/register" onClick={() => setIsOpen(false)}>
-              <Button className="w-full bg-primary">Get Started</Button>
             </Link>
           </div>
         </div>
