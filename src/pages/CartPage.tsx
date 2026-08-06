@@ -1,7 +1,6 @@
 import { useCart } from "@/contexts/CartContext";
 import { EmptyState } from "@/components/EmptyState";
 import { useNavigate } from "react-router-dom";
-import { Button } from "@/components/Button";
 import { ArrowLeft, Truck } from "lucide-react";
 
 export default function CartPage() {
@@ -276,6 +275,7 @@ export default function CartPage() {
                     </div>
                     
                     <button 
+                        onClick={() => navigate("/#/checkout")}
                         style={{ 
                             width: "100%", 
                             marginTop: 24,
