@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useNavigate, Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Eye, EyeOff, Loader2, UtensilsCrossed } from "lucide-react";
@@ -6,6 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login, isLoading } = useAuth();
 
   // Form state
@@ -50,7 +52,8 @@ export default function LoginPage() {
       toast.success("Login Successful", {
         description: "Welcome back! Ready to order delicious food?",
       });
-      navigate("/");
+      const redirectTo = location.state?.from || "/";
+      navigate(redirectTo);
     } else {
       toast.error("Login Failed", {
         description: result.error || "Invalid email or password.",

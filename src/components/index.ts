@@ -18,3 +18,4 @@ export * from "./LoadingSkeleton";
 export * from "./EmptyState";
 export * from "./Pagination";
 export * from "./OrderModal";
+export { default as ProtectedRoute } from "./ProtectedRoute";
