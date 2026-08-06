@@ -1,7 +1,24 @@
 import { useCart } from "@/contexts/CartContext";
+import { EmptyState } from "@/components/EmptyState";
+import { useNavigate } from "react-router-dom";
 
 export default function CartPage() {
-    const { items, restaurant, incrementQuantity, decrementQuantity } = useCart();
+    const { items, restaurant, incrementQuantity, decrementQuantity, removeItem } = useCart();
+    const navigate = useNavigate();
+    
+    if (items.length === 0) {
+        return (
+            <div style={{ padding: 40 }}>
+                <EmptyState
+                    title="Your cart is empty"
+                    description="Looks like you haven't added any items to your cart yet."
+                    icon="search"
+                    actionLabel="Browse Restaurants"
+                    onAction={() => navigate("/#/restaurants")}
+                />
+            </div>
+        );
+    }
     
     return (
         <div style={{ padding: 40 }}>
@@ -27,6 +44,12 @@ export default function CartPage() {
                                     style={{ padding: "4px 12px", cursor: "pointer" }}
                                 >
                                     +
+                                </button>
+                                <button 
+                                    onClick={() => removeItem(cartItem.id)}
+                                    style={{ padding: "4px 12px", cursor: "pointer", color: "red" }}
+                                >
+                                    Remove
                                 </button>
                             </div>
                         </li>
