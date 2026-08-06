@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Menu, X, Search, ShoppingCart, User, ClipboardList } from "lucide-react";
+import { Menu, X, Search, ShoppingCart, User, ClipboardList, Heart } from "lucide-react";
 import { Button } from "@/components/Button";
 import { cn } from "@/lib/utils";
 import { useCart } from "@/contexts/CartContext";
+import { useFavorites } from "@/contexts/FavoritesContext";
 
 const navLinks = [
   { name: "Home", href: "/" },
   { name: "Restaurants", href: "/restaurants" },
+  { name: "Favorites", href: "/favorites" },
   { name: "My Orders", href: "/orders" },
   { name: "About", href: "/about" },
   { name: "Contact", href: "/contact" },
@@ -18,6 +20,7 @@ export function Navbar() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const navigate = useNavigate();
   const { totalItems } = useCart();
+  const { favoritesCount } = useFavorites();
 
   const handleCartClick = () => {
     navigate("/cart");
@@ -48,11 +51,23 @@ export function Navbar() {
                 key={link.name}
                 to={link.href}
                 className={cn(
-                  "flex items-center gap-1 whitespace-nowrap text-sm font-medium text-foreground transition-colors hover:text-primary",
+                  "flex items-center gap-1 whitespace-nowrap text-sm font-medium text-foreground transition-colors hover:text-primary relative",
+                  link.name === "Favorites" && "whitespace-nowrap",
                 )}
               >
+                {link.name === "Favorites" && (
+                  <>
+                    <Heart className="h-4 w-4" />
+                    {link.name}
+                    {favoritesCount > 0 && (
+                      <span className="absolute -right-6 top-0 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white">
+                        {favoritesCount > 9 ? "9+" : favoritesCount}
+                      </span>
+                    )}
+                  </>
+                )}
                 {link.name === "My Orders" && <ClipboardList className="h-4 w-4 flex-shrink-0" />}
-                {link.name}
+                {!link.name.includes("Favorites") && !link.name.includes("My Orders") && link.name}
               </Link>
             ))}
           </div>
@@ -154,8 +169,24 @@ export function Navbar() {
                 onClick={() => setIsOpen(false)}
                 className="flex items-center gap-2 rounded-lg px-4 py-3 text-base font-medium text-foreground transition-colors hover:bg-muted"
               >
-                {link.name === "My Orders" && <ClipboardList className="h-5 w-5" />}
-                {link.name}
+                {link.name === "Favorites" && (
+                  <>
+                    <Heart className="h-5 w-5" />
+                    {link.name}
+                    {favoritesCount > 0 && (
+                      <span className="ml-auto flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white">
+                        {favoritesCount > 9 ? "9+" : favoritesCount}
+                      </span>
+                    )}
+                  </>
+                )}
+                {link.name === "My Orders" && (
+                  <>
+                    <ClipboardList className="h-5 w-5" />
+                    {link.name}
+                  </>
+                )}
+                {!link.name.includes("Favorites") && !link.name.includes("My Orders") && link.name}
               </Link>
             ))}
             

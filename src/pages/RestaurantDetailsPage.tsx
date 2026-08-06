@@ -11,6 +11,7 @@ import { RestaurantCard } from "@/components/RestaurantCard";
 import restaurants from "@/data/restaurants.json";
 import menuItems from "@/data/menu-items.json";
 import { useCart, type MenuItem as CartMenuItem } from "@/contexts/CartContext";
+import { useFavorites } from "@/contexts/FavoritesContext";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -121,7 +122,10 @@ export default function RestaurantDetailsPage() {
 
   const [activeTab, setActiveTab] = useState<Tab>("menu");
   const [activeMenuCategory, setActiveMenuCategory] = useState("Recommended");
-  const [isFavorite, setIsFavorite] = useState(false);
+  // Use favorites context
+  const { isFavorite: checkIsFavorite, toggleFavorite } = useFavorites();
+  const isFavorite = id ? checkIsFavorite(id) : false;
+
   const [addedItems, setAddedItems] = useState<Set<string>>(new Set());
   const [expandedCategory, setExpandedCategory] = useState<string | null>("Recommended");
 
@@ -226,7 +230,7 @@ export default function RestaurantDetailsPage() {
             <Share2 className="h-4 w-4 text-foreground" />
           </button>
           <button
-            onClick={() => setIsFavorite(!isFavorite)}
+            onClick={() => id && toggleFavorite(id)}
             className={cn(
               "flex h-10 w-10 items-center justify-center rounded-full shadow-lg backdrop-blur-sm transition-all hover:scale-105",
               isFavorite
