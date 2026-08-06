@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   Search,
   MapPin,
@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/Button";
+import { RestaurantCard } from "@/components/RestaurantCard";
+import restaurants from "@/data/restaurants.json";
 
 const CATEGORY_CHIPS = [
   { id: "all", label: "All", icon: UtensilsCrossed },
@@ -44,12 +46,63 @@ export default function RestaurantListingPage() {
     }, 1500);
   };
 
+  const filteredRestaurants = useMemo(() => {
+    let filtered = [...restaurants];
+
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter(
+        (r) =>
+          r.name.toLowerCase().includes(query) ||
+          r.cuisine.toLowerCase().includes(query)
+      );
+    }
+
+    switch (selectedCategory) {
+      case "veg":
+        filtered = filtered.filter((r) => r.veg);
+        break;
+      case "top-rated":
+        filtered = filtered.filter((r) => r.rating >= 4.5);
+        break;
+      case "fast-delivery":
+        filtered = filtered.filter((r) => {
+          const time = parseInt(r.deliveryTime.split("-")[0]);
+          return time <= 25;
+        });
+        break;
+    }
+
+    switch (sortBy) {
+      case "rating":
+        filtered.sort((a, b) => b.rating - a.rating);
+        break;
+      case "delivery-time":
+        filtered.sort((a, b) => {
+          const timeA = parseInt(a.deliveryTime.split("-")[0]);
+          const timeB = parseInt(b.deliveryTime.split("-")[0]);
+          return timeA - timeB;
+        });
+        break;
+      case "price-low":
+      case "price-high":
+        filtered.sort((a, b) => {
+          const priceA = parseInt(a.priceForTwo.replace(/[^0-9]/g, ""));
+          const priceB = parseInt(b.priceForTwo.replace(/[^0-9]/g, ""));
+          return sortBy === "price-low" ? priceA - priceB : priceB - priceA;
+        });
+        break;
+    }
+
+    filtered.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+
+    return filtered;
+  }, [searchQuery, selectedCategory, sortBy]);
+
   return (
     <div className="min-h-screen bg-background">
-      {/* Header Section */}
       <div className="border-b bg-white">
         <div className="container mx-auto px-4 py-6">
-          {/* Page Title */}
           <div className="mb-6">
             <h1 className="text-2xl font-bold text-foreground">Restaurants</h1>
             <p className="text-sm text-muted-foreground">
@@ -57,7 +110,6 @@ export default function RestaurantListingPage() {
             </p>
           </div>
 
-          {/* Location & Restaurant Count Row */}
           <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
@@ -88,9 +140,12 @@ export default function RestaurantListingPage() {
                 )}
               </Button>
             </div>
+
+            <div className="text-sm text-muted-foreground">
+              <span className="font-semibold text-foreground">{filteredRestaurants.length}</span> restaurants
+            </div>
           </div>
 
-          {/* Search Bar */}
           <div className="relative mb-6">
             <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
             <input
@@ -110,9 +165,7 @@ export default function RestaurantListingPage() {
             )}
           </div>
 
-          {/* Category Chips & Controls Row */}
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            {/* Category Chips */}
             <div className="flex items-center gap-3 overflow-x-auto pb-2 lg:pb-0 scrollbar-hide">
               {CATEGORY_CHIPS.map((category) => {
                 const Icon = category.icon;
@@ -135,9 +188,7 @@ export default function RestaurantListingPage() {
               })}
             </div>
 
-            {/* Sort & Filter Controls */}
             <div className="flex items-center gap-3">
-              {/* Sort Dropdown */}
               <div className="relative">
                 <select
                   value={sortBy}
@@ -153,7 +204,6 @@ export default function RestaurantListingPage() {
                 <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               </div>
 
-              {/* Filter Button */}
               <Button
                 variant="outline"
                 className="gap-2"
@@ -165,7 +215,6 @@ export default function RestaurantListingPage() {
             </div>
           </div>
 
-          {/* Filter Drawer (collapsible) */}
           {showFilterDrawer && (
             <div className="mt-4 rounded-xl border bg-muted/30 p-4">
               <div className="mb-4 flex items-center justify-between">
@@ -218,31 +267,20 @@ export default function RestaurantListingPage() {
               </div>
               <div className="mt-4 flex items-center gap-6">
                 <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
-                  />
+                  <input type="checkbox" className="h-4 w-4 rounded border-border text-primary focus:ring-primary" />
                   <span className="text-sm">Pure Veg</span>
                 </label>
                 <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
-                  />
+                  <input type="checkbox" className="h-4 w-4 rounded border-border text-primary focus:ring-primary" />
                   <span className="text-sm">Open Now</span>
                 </label>
                 <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
-                  />
+                  <input type="checkbox" className="h-4 w-4 rounded border-border text-primary focus:ring-primary" />
                   <span className="text-sm">Free Delivery</span>
                 </label>
               </div>
               <div className="mt-4 flex justify-end gap-2">
-                <Button variant="outline" size="sm">
-                  Clear All
-                </Button>
+                <Button variant="outline" size="sm">Clear All</Button>
                 <Button size="sm">Apply Filters</Button>
               </div>
             </div>
@@ -250,7 +288,6 @@ export default function RestaurantListingPage() {
         </div>
       </div>
 
-      {/* Main Content - Restaurant Grid */}
       <div className="container mx-auto px-4 py-8">
         <div className="mb-6">
           <h2 className="text-lg font-semibold">Popular Restaurants</h2>
@@ -259,14 +296,37 @@ export default function RestaurantListingPage() {
           </p>
         </div>
 
-        {/* Restaurant Grid - Placeholder */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {/* Empty state placeholder - cards will be added later */}
-          <div className="col-span-full py-12 text-center">
-            <UtensilsCrossed className="mx-auto mb-4 h-12 w-12 text-muted-foreground/50" />
-            <p className="text-muted-foreground">Restaurant cards coming soon...</p>
+        {filteredRestaurants.length > 0 ? (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {filteredRestaurants.map((restaurant) => (
+              <RestaurantCard
+                key={restaurant.id}
+                id={restaurant.id}
+                name={restaurant.name}
+                cuisine={restaurant.cuisine}
+                rating={restaurant.rating}
+                reviewCount={restaurant.reviewCount}
+                deliveryTime={restaurant.deliveryTime}
+                deliveryFee={restaurant.deliveryFee}
+                distance={restaurant.distance}
+                priceForTwo={restaurant.priceForTwo}
+                image={restaurant.image}
+                logo={restaurant.logo}
+                featured={restaurant.featured}
+                veg={restaurant.veg}
+                open={restaurant.open}
+              />
+            ))}
           </div>
-        </div>
+        ) : (
+          <div className="py-12 text-center">
+            <UtensilsCrossed className="mx-auto mb-4 h-12 w-12 text-muted-foreground/50" />
+            <p className="text-lg font-medium text-muted-foreground">No restaurants found</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Try adjusting your search or filters
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );
