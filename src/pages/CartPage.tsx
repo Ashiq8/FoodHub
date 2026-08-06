@@ -37,6 +37,11 @@ export default function CartPage() {
     
     const totalItems = items.reduce((sum, cartItem) => sum + cartItem.quantity, 0);
     
+    const handleCheckout = () => {
+        console.log("CHECKOUT CLICKED");
+        navigate("/checkout");
+    };
+    
     return (
         <div style={{ padding: "24px", maxWidth: "1200px", margin: "0 auto" }}>
             {/* Header */}
@@ -274,8 +279,8 @@ export default function CartPage() {
                         </div>
                     </div>
                     
-                    <button 
-                        onClick={() => navigate("/#/checkout")}
+                    <button
+                        onClick={handleCheckout}
                         style={{ 
                             width: "100%", 
                             marginTop: 24,
