@@ -39,8 +39,6 @@ export default function CartPage() {
     const totalItems = items.reduce((sum, cartItem) => sum + cartItem.quantity, 0);
     
     const handleCheckout = () => {
-        console.log("REAL CHECKOUT BUTTON");
-        alert("Button clicked");
         navigate("/checkout");
     };
     
