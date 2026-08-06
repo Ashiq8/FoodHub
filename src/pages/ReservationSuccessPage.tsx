@@ -205,7 +205,7 @@ export default function ReservationSuccessPage() {
               {/* Buttons */}
               <div className="space-y-3">
                 <button
-                  onClick={() => navigate("/")}
+                  onClick={() => navigate("/my-reservations")}
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-4 font-semibold text-white shadow-lg transition-all hover:from-orange-600 hover:to-orange-700 hover:shadow-xl active:scale-[0.98]"
                 >
                   <span>View My Reservations</span>
