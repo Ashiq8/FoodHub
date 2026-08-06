@@ -1,5 +1,6 @@
 import { useCart } from "@/contexts/CartContext";
 import { EmptyState } from "@/components/EmptyState";
+import { Button } from "@/components/Button";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Truck } from "lucide-react";
 
@@ -280,12 +281,12 @@ export default function CartPage() {
                         </div>
                     </div>
                     
-                    <button
-                        type="button"
+                    <Button
                         onClick={handleCheckout}
+                        className="w-full h-14 rounded-xl font-semibold shadow-lg hover:opacity-90 transition-all mt-4"
                     >
                         Proceed to Checkout
-                    </button>
+                    </Button>
                     
                     <p style={{ marginTop: 16, textAlign: "center", fontSize: 12, color: "#9ca3af" }}>
                         🔒 Your payment information is secure.
