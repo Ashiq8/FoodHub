@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Package, Search, RotateCcw, Eye } from "lucide-react";
+import { Package, RotateCcw, Eye } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/Button";
 import { OrderModal } from "@/components/OrderModal";

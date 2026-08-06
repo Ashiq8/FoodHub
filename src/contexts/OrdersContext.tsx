@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
-import type { CartItem, Restaurant, MenuItem } from "@/contexts/CartContext";
+import type { Restaurant, MenuItem } from "@/contexts/CartContext";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

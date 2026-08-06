@@ -54,7 +54,7 @@ export default function CartPage() {
                         borderRadius: "50%", 
                         border: "none", 
                         background: "white",
-                        shadow: "0 1px 3px rgba(0,0,0,0.1)",
+                        boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
                         cursor: "pointer",
                         display: "flex",
                         alignItems: "center",
@@ -85,7 +85,7 @@ export default function CartPage() {
                             padding: 16, 
                             borderRadius: 12, 
                             background: "white", 
-                            shadow: "0 1px 3px rgba(0,0,0,0.1)",
+                            boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
                             marginBottom: 16,
                             display: "flex",
                             alignItems: "center",
@@ -118,7 +118,7 @@ export default function CartPage() {
                                     padding: 16, 
                                     borderRadius: 12, 
                                     background: "white", 
-                                    shadow: "0 1px 3px rgba(0,0,0,0.1)",
+                                    boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
                                     display: "flex",
                                     gap: 16,
                                     alignItems: "center"
@@ -241,7 +241,7 @@ export default function CartPage() {
                     padding: 24, 
                     borderRadius: 12, 
                     background: "white", 
-                    shadow: "0 1px 3px rgba(0,0,0,0.1)",
+                    boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
                     height: "fit-content"
                 }}>
                     <h2 style={{ margin: "0 0 16px", fontSize: 18, fontWeight: 600 }}>Order Summary</h2>
