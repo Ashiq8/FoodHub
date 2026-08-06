@@ -2,17 +2,17 @@ import { Star, Clock, Truck, Badge, Leaf, CircleDot } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface RestaurantCardProps {
-  id: string;
+  id?: string;
   name: string;
   cuisine: string;
   rating: number;
-  reviewCount: number;
+  reviewCount?: number;
   deliveryTime: string;
   deliveryFee: string;
-  distance: string;
+  distance?: string;
   priceForTwo: string;
-  image: string;
-  logo: string;
+  image?: string;
+  logo?: string;
   featured?: boolean;
   veg?: boolean;
   open?: boolean;
@@ -35,6 +35,9 @@ export function RestaurantCard({
   open,
   className,
 }: RestaurantCardProps) {
+  const displayImage = image || logo || "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400&h=300&fit=crop";
+  const displayLogo = logo || image || "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=100&h=100&fit=crop";
+
   return (
     <div
       className={cn(
@@ -45,7 +48,7 @@ export function RestaurantCard({
     >
       <div className="relative h-48 overflow-hidden">
         <img
-          src={image}
+          src={displayImage}
           alt={name}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
         />
@@ -81,7 +84,7 @@ export function RestaurantCard({
 
         <div className="absolute bottom-4 left-4 flex h-14 w-14 items-center justify-center rounded-full bg-white p-1 shadow-lg">
           <img
-            src={logo}
+            src={displayLogo}
             alt={`${name} logo`}
             className="h-full w-full rounded-full object-cover"
           />
@@ -111,15 +114,21 @@ export function RestaurantCard({
             <Truck className="h-4 w-4" />
             <span>{deliveryFee}</span>
           </div>
-          <div className="flex items-center gap-1">
-            <span>{distance}</span>
-          </div>
+          {distance && (
+            <div className="flex items-center gap-1">
+              <span>{distance}</span>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-3 text-sm">
           <span className="text-muted-foreground">{priceForTwo} for two</span>
-          <span className="text-muted-foreground">•</span>
-          <span className="text-muted-foreground">{reviewCount.toLocaleString()} reviews</span>
+          {reviewCount !== undefined && (
+            <>
+              <span className="text-muted-foreground">•</span>
+              <span className="text-muted-foreground">{reviewCount.toLocaleString()} reviews</span>
+            </>
+          )}
         </div>
 
         {veg && (
