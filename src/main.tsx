@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./index.css";
+import { AuthProvider, Toaster } from "@/contexts";
 
 // Error Boundary - catches React rendering errors and shows a friendly message
 class ErrorBoundary extends React.Component<
@@ -122,7 +123,10 @@ class ErrorBoundary extends React.Component<
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <ErrorBoundary>
-      <App />
+      <AuthProvider>
+        <Toaster />
+        <App />
+      </AuthProvider>
     </ErrorBoundary>
   </React.StrictMode>
 );

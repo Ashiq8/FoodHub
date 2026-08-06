@@ -1,0 +1,18 @@
+0 verbose cli /usr/bin/node /usr/bin/npm
+1 info using npm@10.9.8
+2 info using node@v22.22.3
+3 silly config load:file:/usr/lib/node_modules/npm/npmrc
+4 silly config load:file:/work/.npmrc
+5 silly config load:file:/usr/etc/npmrc
+6 verbose title npm install
+7 verbose argv "install"
+8 verbose logfile logs-max:10 dir:/work/.npm/_logs/2026-08-06T13_42_39_666Z-
+9 verbose logfile /work/.npm/_logs/2026-08-06T13_42_39_666Z-debug-0.log
+10 silly logfile start cleaning logs, removing 1 files
+11 silly packumentCache heap:271581184 maxSize:67895296 maxEntrySize:33947648
+12 silly logfile done cleaning log files
+13 silly idealTree buildDeps
+14 silly fetch manifest react@^18.2.0
+15 silly packumentCache full:https://registry.npmmirror.com/react cache-miss
+16 http fetch GET https://registry.npmmirror.com/react attempt 1 failed with EAI_AGAIN
+17 http fetch GET https://registry.npmmirror.com/react attempt 2 failed with EAI_AGAIN

@@ -1,0 +1,22 @@
+0 verbose cli /usr/bin/node /usr/bin/npm
+1 info using npm@10.9.8
+2 info using node@v22.22.3
+3 silly config load:file:/usr/lib/node_modules/npm/npmrc
+4 warn config optional Use `--omit=optional` to exclude optional dependencies, or
+4 warn config `--include=optional` to include them.
+4 warn config
+4 warn config       Default value does install optional deps unless otherwise omitted.
+5 silly config load:file:/work/.npmrc
+6 silly config load:file:/usr/etc/npmrc
+7 verbose title npm install
+8 verbose argv "install" "--prefer-offline" "false" "--no-optional"
+9 verbose logfile logs-max:10 dir:/work/.npm/_logs/2026-08-06T13_40_14_834Z-
+10 verbose logfile /work/.npm/_logs/2026-08-06T13_40_14_834Z-debug-0.log
+11 silly logfile start cleaning logs, removing 1 files
+12 silly packumentCache heap:271581184 maxSize:67895296 maxEntrySize:33947648
+13 silly logfile done cleaning log files
+14 silly idealTree buildDeps
+15 silly fetch manifest react@^18.2.0
+16 silly packumentCache full:https://registry.npmjs.org/react cache-miss
+17 http fetch GET https://registry.npmjs.org/react attempt 1 failed with EAI_AGAIN
+18 http fetch GET https://registry.npmjs.org/react attempt 2 failed with EAI_AGAIN
