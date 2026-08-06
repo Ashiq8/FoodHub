@@ -2,9 +2,11 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Eye, EyeOff, Loader2, UtensilsCrossed, Check } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function RegisterPage() {
   const navigate = useNavigate();
+  const { register, loading: authLoading } = useAuth();
 
   // Form state
   const [fullName, setFullName] = useState("");
@@ -15,7 +17,7 @@ export default function RegisterPage() {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Validation errors
   const [errors, setErrors] = useState<{
@@ -74,20 +76,26 @@ export default function RegisterPage() {
       return;
     }
 
-    setIsLoading(true);
+    setIsSubmitting(true);
 
-    // Simulate network delay
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    // Use Supabase registration
+    const result = await register(email, password, fullName);
 
-    setIsLoading(false);
+    setIsSubmitting(false);
 
-    // Mock successful registration
-    toast.success("Account Created Successfully", {
-      description: "Welcome to FoodHub! Please login to continue.",
-    });
-
-    navigate("/login");
+    if (result.success) {
+      toast.success("Account Created Successfully", {
+        description: "Welcome to FoodHub! Please login to continue.",
+      });
+      navigate("/login");
+    } else {
+      toast.error("Registration Failed", {
+        description: result.error || "Unable to create account.",
+      });
+    }
   };
+
+  const isLoading = isSubmitting || authLoading;
 
   return (
     <div className="flex min-h-[80vh] items-center justify-center px-4 py-12">

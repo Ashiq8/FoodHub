@@ -2,13 +2,15 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Loader2, UtensilsCrossed, Mail } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function ForgotPasswordPage() {
   const navigate = useNavigate();
+  const { forgotPassword, loading: authLoading } = useAuth();
 
   // Form state
   const [email, setEmail] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Validation error
   const [error, setError] = useState<string | undefined>();
@@ -29,20 +31,26 @@ export default function ForgotPasswordPage() {
       return;
     }
 
-    setIsLoading(true);
+    setIsSubmitting(true);
 
-    // Simulate network delay
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    // Use Supabase forgot password
+    const result = await forgotPassword(email);
 
-    setIsLoading(false);
+    setIsSubmitting(false);
 
-    // Mock successful request
-    toast.success("Password reset link sent successfully.", {
-      description: "Check your email for instructions to reset your password.",
-    });
-
-    navigate("/login");
+    if (result.success) {
+      toast.success("Password reset email sent successfully.", {
+        description: "Check your email for instructions to reset your password.",
+      });
+      navigate("/login");
+    } else {
+      toast.error("Request Failed", {
+        description: result.error || "Unable to send password reset email.",
+      });
+    }
   };
+
+  const isLoading = isSubmitting || authLoading;
 
   return (
     <div className="flex min-h-[80vh] items-center justify-center px-4 py-12">
