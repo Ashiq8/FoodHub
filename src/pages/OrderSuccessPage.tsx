@@ -1,6 +1,5 @@
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { useEffect } from "react";
-import { CheckCircle, Package, Clock, ArrowRight } from "lucide-react";
+import { CheckCircle, Package, Clock, ArrowRight, ClipboardList } from "lucide-react";
 import { Button } from "@/components/Button";
 
 export default function OrderSuccessPage() {
@@ -99,19 +98,20 @@ export default function OrderSuccessPage() {
         {/* Action Buttons */}
         <div className="mt-6 flex flex-col gap-3">
           <Button
-            onClick={() => navigate("/#/restaurants")}
+            onClick={() => navigate("/orders")}
             className="w-full py-6 text-lg font-semibold"
           >
-            Continue Shopping
-            <ArrowRight className="ml-2 h-5 w-5" />
+            <ClipboardList className="mr-2 h-5 w-5" />
+            View My Orders
           </Button>
           
           <Button
             variant="outline"
-            onClick={() => navigate("/#/cart")}
+            onClick={() => navigate("/#/restaurants")}
             className="w-full"
           >
-            View Cart
+            Continue Shopping
+            <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </div>
         

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Menu, X, Search, ShoppingCart, User } from "lucide-react";
+import { Menu, X, Search, ShoppingCart, User, ClipboardList } from "lucide-react";
 import { Button } from "@/components/Button";
 import { cn } from "@/lib/utils";
 import { useCart } from "@/contexts/CartContext";
@@ -8,6 +8,7 @@ import { useCart } from "@/contexts/CartContext";
 const navLinks = [
   { name: "Home", href: "/" },
   { name: "Restaurants", href: "/restaurants" },
+  { name: "My Orders", href: "/orders" },
   { name: "About", href: "/about" },
   { name: "Contact", href: "/contact" },
 ];
@@ -19,7 +20,6 @@ export function Navbar() {
   const { totalItems } = useCart();
 
   const handleCartClick = () => {
-    console.log("CART CLICKED");
     navigate("/cart");
   };
 
@@ -47,8 +47,9 @@ export function Navbar() {
               <Link
                 key={link.name}
                 to={link.href}
-                className="text-sm font-medium text-foreground transition-colors hover:text-primary"
+                className="flex items-center gap-1 text-sm font-medium text-foreground transition-colors hover:text-primary"
               >
+                {link.name === "My Orders" && <ClipboardList className="h-4 w-4" />}
                 {link.name}
               </Link>
             ))}
@@ -149,8 +150,9 @@ export function Navbar() {
                 key={link.name}
                 to={link.href}
                 onClick={() => setIsOpen(false)}
-                className="rounded-lg px-4 py-3 text-base font-medium text-foreground transition-colors hover:bg-muted"
+                className="flex items-center gap-2 rounded-lg px-4 py-3 text-base font-medium text-foreground transition-colors hover:bg-muted"
               >
+                {link.name === "My Orders" && <ClipboardList className="h-5 w-5" />}
                 {link.name}
               </Link>
             ))}

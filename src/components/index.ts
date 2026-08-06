@@ -17,3 +17,4 @@ export * from "./QuickViewModal";
 export * from "./LoadingSkeleton";
 export * from "./EmptyState";
 export * from "./Pagination";
+export * from "./OrderModal";

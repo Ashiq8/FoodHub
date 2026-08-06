@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "@/contexts/CartContext";
+import { useOrders } from "@/contexts/OrdersContext";
 import { Button } from "@/components/Button";
 import { ArrowLeft, Truck, CreditCard, Smartphone, Banknote, Check, MapPin, Phone, Mail, User, Building2, Hash } from "lucide-react";
 
@@ -30,6 +31,7 @@ type PaymentMethod = "cod" | "upi" | "card";
 export default function CheckoutPage() {
   const navigate = useNavigate();
   const { items, subtotal, deliveryFee, gst, grandTotal, restaurant, clearCart } = useCart();
+  const { addOrder } = useOrders();
   
   const [formData, setFormData] = useState<DeliveryAddress>({
     fullName: "",
@@ -116,6 +118,26 @@ export default function CheckoutPage() {
     
     // Generate order ID
     const orderId = `ORD-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+    
+    // Prepare order data
+    const orderItems = items.map((cartItem) => ({
+      id: cartItem.id,
+      item: cartItem.item,
+      quantity: cartItem.quantity,
+      price: parseInt(cartItem.item.price.replace(/[^0-9]/g, "")) * cartItem.quantity,
+    }));
+    
+    // Save order to orders context
+    addOrder({
+      restaurant: restaurant!,
+      items: orderItems,
+      subtotal,
+      deliveryFee,
+      gst,
+      grandTotal,
+      paymentMethod,
+      deliveryAddress: formData,
+    });
     
     // Clear cart
     clearCart();
