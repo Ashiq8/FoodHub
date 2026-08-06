@@ -61,9 +61,12 @@ export function Navbar() {
               <Search className="h-5 w-5" />
             </Button>
 
-            {/* Cart Button */}
+            {/* Cart Button - DEBUG VERSION */}
             <button
-              onClick={() => navigate("/cart")}
+              onClick={() => {
+                console.log("🚨 REAL CART CLICK - src/components/Navbar.tsx");
+                navigate("/cart");
+              }}
               className="relative rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <ShoppingCart className="h-5 w-5" />
