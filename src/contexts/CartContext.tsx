@@ -71,30 +71,25 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return items.length > 0 ? items[0].restaurant : null;
   }, [items]);
 
-  // Calculate totals
-  const { subtotal, totalItems } = useMemo(() => {
-    let sub = 0;
-    let total = 0;
-    for (const cartItem of items) {
-      sub += parsePrice(cartItem.item.price) * cartItem.quantity;
-      total += cartItem.quantity;
-    }
-    return { subtotal, totalItems: total };
-  }, [items]);
+  // Calculate cart summary
+  const cartSummary = useMemo(() => {
+    const calculatedSubtotal = items.reduce(
+      (sum, item) => sum + parsePrice(item.item.price) * item.quantity,
+      0
+    );
 
-  const deliveryFee = useMemo(() => {
-    if (items.length === 0) return 0;
-    return parseDeliveryFee(restaurant?.deliveryFee);
+    const deliveryFee = items.length === 0 ? 0 : parseDeliveryFee(restaurant?.deliveryFee);
+    const gst = Math.round(calculatedSubtotal * 0.05);
+    const total = calculatedSubtotal + deliveryFee + gst;
+
+    return {
+      subtotal: calculatedSubtotal,
+      deliveryFee,
+      gst,
+      total,
+      totalItems: items.reduce((sum, item) => sum + item.quantity, 0),
+    };
   }, [items, restaurant]);
-
-  const gst = useMemo(() => {
-    // GST is 5% of subtotal
-    return Math.round(subtotal * 0.05);
-  }, [subtotal]);
-
-  const grandTotal = useMemo(() => {
-    return subtotal + deliveryFee + gst;
-  }, [subtotal, deliveryFee, gst]);
 
   const addItem = useCallback((item: MenuItem, restaurant: Restaurant) => {
     setItems((prev) => {
@@ -173,11 +168,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
       incrementQuantity,
       decrementQuantity,
       clearCart,
-      totalItems,
-      subtotal,
-      deliveryFee,
-      gst,
-      grandTotal,
+      totalItems: cartSummary.totalItems,
+      subtotal: cartSummary.subtotal,
+      deliveryFee: cartSummary.deliveryFee,
+      gst: cartSummary.gst,
+      grandTotal: cartSummary.total,
       restaurant,
       isEmpty: items.length === 0,
     }),
@@ -189,11 +184,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       incrementQuantity,
       decrementQuantity,
       clearCart,
-      totalItems,
-      subtotal,
-      deliveryFee,
-      gst,
-      grandTotal,
+      cartSummary,
       restaurant,
     ]
   );
