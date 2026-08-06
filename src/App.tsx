@@ -5,6 +5,7 @@ import { OrdersProvider } from "@/contexts/OrdersContext";
 import { HomePage, LoginPage, NotFoundPage, RegisterPage, CartPage, CheckoutPage, OrderSuccessPage, OrdersPage, FavoritesPage, ProfilePage, DriverLoginPage, DriverDashboardPage, DriverOrdersPage, DriverEarningsPage, DriverHistoryPage, DriverProfilePage } from "@/pages";
 import RestaurantListingPage from "@/pages/RestaurantListingPage";
 import RestaurantDetailsPage from "@/pages/RestaurantDetailsPage";
+import ReservationPage from "@/pages/ReservationPage";
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
                   <Route index element={<HomePage />} />
                   <Route path="restaurants" element={<RestaurantListingPage />} />
                   <Route path="restaurant/:id" element={<RestaurantDetailsPage />} />
+                  <Route path="reservation/:restaurantId" element={<ReservationPage />} />
                   <Route path="favorites" element={<FavoritesPage />} />
                   <Route path="cart" element={<CartPage />} />
                   <Route path="checkout" element={<CheckoutPage />} />

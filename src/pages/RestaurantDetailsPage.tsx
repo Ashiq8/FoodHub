@@ -323,6 +323,22 @@ export default function RestaurantDetailsPage() {
               <span>{restaurant.open ? "Open" : "Closed"}</span>
             </div>
           </div>
+
+          {/* Action buttons */}
+          <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4 sm:flex-row">
+            <button
+              onClick={() => navigate("/#/cart")}
+              className="flex-1 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground shadow transition-colors hover:bg-primary/90"
+            >
+              Order Now
+            </button>
+            <button
+              onClick={() => navigate(`/reservation/${id}`)}
+              className="flex-1 rounded-lg border-2 border-primary bg-white px-6 py-3 font-semibold text-primary shadow transition-colors hover:bg-primary/5"
+            >
+              Reserve Table
+            </button>
+          </div>
         </div>
       </div>
 
