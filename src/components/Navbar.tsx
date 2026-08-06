@@ -1,0 +1,161 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { Menu, X, Search, ShoppingCart, User } from "lucide-react";
+import { Button } from "@/components/Button";
+import { cn } from "@/lib/utils";
+
+const navLinks = [
+  { name: "Home", href: "/" },
+  { name: "Restaurants", href: "/restaurants" },
+  { name: "About", href: "/about" },
+  { name: "Contact", href: "/contact" },
+];
+
+export function Navbar() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  return (
+    <header className="sticky top-0 z-50 bg-white shadow-sm">
+      {/* Top Bar */}
+      <div className="hidden bg-primary px-4 py-2 text-center text-sm text-primary-foreground md:block">
+        🎉 Free delivery on your first order! Use code: <span className="font-semibold">WELCOME50</span>
+      </div>
+
+      <nav className="container mx-auto px-4">
+        <div className="flex h-16 items-center justify-between">
+          {/* Logo */}
+          <Link to="/" className="flex items-center gap-2">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary">
+              <span className="text-xl font-bold text-white">F</span>
+            </div>
+            <span className="text-2xl font-bold text-foreground">Food</span>
+            <span className="text-2xl font-bold text-primary">Hub</span>
+          </Link>
+
+          {/* Desktop Navigation */}
+          <div className="hidden items-center gap-8 md:flex">
+            {navLinks.map((link) => (
+              <Link
+                key={link.name}
+                to={link.href}
+                className="text-sm font-medium text-foreground transition-colors hover:text-primary"
+              >
+                {link.name}
+              </Link>
+            ))}
+          </div>
+
+          {/* Right Icons */}
+          <div className="flex items-center gap-3">
+            {/* Search Button */}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setIsSearchOpen(!isSearchOpen)}
+              className="hidden md:flex"
+            >
+              <Search className="h-5 w-5" />
+            </Button>
+
+            {/* Cart Button */}
+            <Button variant="ghost" size="icon" className="relative">
+              <ShoppingCart className="h-5 w-5" />
+              <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
+                3
+              </span>
+            </Button>
+
+            {/* Sign In */}
+            <Link to="/login">
+              <Button variant="outline" size="sm" className="hidden md:flex">
+                <User className="mr-2 h-4 w-4" />
+                Sign In
+              </Button>
+            </Link>
+
+            {/* Get Started */}
+            <Link to="/register">
+              <Button size="sm" className="hidden bg-primary px-6 md:flex">
+                Get Started
+              </Button>
+            </Link>
+
+            {/* Mobile Menu Button */}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setIsOpen(!isOpen)}
+              className="md:hidden"
+            >
+              {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </Button>
+          </div>
+        </div>
+
+        {/* Search Bar (Desktop) */}
+        <div
+          className={cn(
+            "overflow-hidden transition-all duration-300 md:hidden",
+            isSearchOpen ? "max-h-20 pb-4" : "max-h-0"
+          )}
+        >
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder="Search restaurants, cuisines, dishes..."
+              className="w-full rounded-lg border bg-background py-3 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+            />
+          </div>
+        </div>
+      </nav>
+
+      {/* Mobile Menu */}
+      <div
+        className={cn(
+          "overflow-hidden border-t bg-white transition-all duration-300 md:hidden",
+          isOpen ? "max-h-screen" : "max-h-0"
+        )}
+      >
+        <div className="container mx-auto px-4 py-4">
+          {/* Mobile Search */}
+          <div className="relative mb-4">
+            <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder="Search restaurants, cuisines, dishes..."
+              className="w-full rounded-lg border bg-background py-3 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+            />
+          </div>
+
+          {/* Mobile Nav Links */}
+          <div className="flex flex-col gap-2">
+            {navLinks.map((link) => (
+              <Link
+                key={link.name}
+                to={link.href}
+                onClick={() => setIsOpen(false)}
+                className="rounded-lg px-4 py-3 text-base font-medium text-foreground transition-colors hover:bg-muted"
+              >
+                {link.name}
+              </Link>
+            ))}
+          </div>
+
+          {/* Mobile Auth Buttons */}
+          <div className="mt-4 flex flex-col gap-3 border-t pt-4">
+            <Link to="/login" onClick={() => setIsOpen(false)}>
+              <Button variant="outline" className="w-full">
+                Sign In
+              </Button>
+            </Link>
+            <Link to="/register" onClick={() => setIsOpen(false)}>
+              <Button className="w-full bg-primary">Get Started</Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}

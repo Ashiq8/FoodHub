@@ -6,3 +6,8 @@ export * from "./Header";
 export * from "./Input";
 export * from "./Label";
 export * from "./Loading";
+export * from "./Navbar";
+export * from "./CategoryCard";
+export * from "./RestaurantCard";
+export * from "./TestimonialCard";
+export * from "./FeatureCard";
