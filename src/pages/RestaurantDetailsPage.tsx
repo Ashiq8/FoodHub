@@ -8,7 +8,12 @@ import {
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/Button";
 import { RestaurantCard } from "@/components/RestaurantCard";
-import restaurants from "@/data/restaurants.json";
+import {
+  fetchRestaurants,
+  fetchRestaurantById,
+  parseRestaurantForDisplay,
+  type RestaurantWithParsed
+} from "@/services/restaurants";
 
 import { fetchMenuItemsByRestaurant, type MenuCategory } from "@/services/menuItems";
 
