@@ -1,7 +1,5 @@
-import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
 interface ProtectedRouteProps {
@@ -11,15 +9,6 @@ interface ProtectedRouteProps {
 export default function ProtectedRoute({ children }: ProtectedRouteProps) {
   const { isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
-  const [showToast, setShowToast] = useState(false);
-
-  // Show toast when redirected to login
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated && showToast) {
-      toast.error("Please login to continue.");
-      setShowToast(false);
-    }
-  }, [isLoading, isAuthenticated, showToast]);
 
   // Show loading state while checking auth
   if (isLoading) {
@@ -37,7 +26,6 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
   if (!isAuthenticated) {
     // Set the intended destination for redirect after login
     const intendedPath = location.pathname !== "/login" ? location.pathname : "/";
-    setShowToast(true);
     
     return <Navigate to="/login" state={{ from: intendedPath }} replace />;
   }
