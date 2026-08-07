@@ -202,7 +202,7 @@ export default function RestaurantDetailsPage() {
     );
   }
 
-  const currentRestaurant = restaurant;
+  const currentRestaurant = restaurant!;
   const reviews = generateReviews(currentRestaurant.name, currentRestaurant.rating ?? 0);
 
   // Similar restaurants -- disabled pending Supabase migration
@@ -213,7 +213,7 @@ export default function RestaurantDetailsPage() {
   }> = [];
 
   function handleAddToCart(item: MenuItem) {
-    if (!restaurant) return;
+    if (!currentRestaurant) return;
     // Convert to cart menu item format
     const cartItem: CartMenuItem = {
       id: item.id,
@@ -248,7 +248,7 @@ export default function RestaurantDetailsPage() {
   }
 
   function handleShare() {
-    if (!restaurant) return;
+    if (!currentRestaurant) return;
     if (navigator.share) {
       navigator.share({
         title: currentRestaurant.name,
