@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/Button";
 import { RestaurantCard } from "@/components/RestaurantCard";
 import restaurants from "@/data/restaurants.json";
-import menuItems from "@/data/menu-items.json";
+
 import { fetchMenuItemsByRestaurant, type MenuCategory } from "@/services/menuItems";
 
 import { useCart, type MenuItem as CartMenuItem } from "@/contexts/CartContext";
@@ -132,23 +132,23 @@ export default function RestaurantDetailsPage() {
   const [expandedCategory, setExpandedCategory] = useState<string | null>("Recommended");
 
   // Menu data from Supabase
-  const [_supabaseMenuCategories, _setSupabaseMenuCategories] = useState<MenuCategory[]>([]);
-  const [_menuLoading, _setMenuLoading] = useState(false);
-  const [_menuError, _setMenuError] = useState<string | null>(null);
+  const [supabaseMenuCategories, setSupabaseMenuCategories] = useState<MenuCategory[]>([]);
+  const [_menuLoading, setMenuLoading] = useState(false);
+  const [_menuError, setMenuError] = useState<string | null>(null);
 
   // Fetch menu items from Supabase
   useEffect(() => {
     if (!id) return;
     
     const loadMenu = async () => {
-      _setMenuLoading(true);
+      setMenuLoading(true);
       try {
         const data = await fetchMenuItemsByRestaurant(id);
-        _setSupabaseMenuCategories(data);
+        setSupabaseMenuCategories(data);
       } catch (err) {
-        _setMenuError(err instanceof Error ? err.message : "Failed to load menu");
+        setMenuError(err instanceof Error ? err.message : "Failed to load menu");
       } finally {
-        _setMenuLoading(false);
+        setMenuLoading(false);
       }
     };
     
@@ -224,7 +224,7 @@ export default function RestaurantDetailsPage() {
     }
   }
 
-  const menuCategories = menuItems.map((m) => m.category);
+  const menuCategories = supabaseMenuCategories.map((m) => m.category);
 
   return (
     <div className="min-h-screen bg-background">
@@ -405,7 +405,7 @@ export default function RestaurantDetailsPage() {
             <div className="lg:w-56 lg:flex-shrink-0">
               <div className="sticky top-24 space-y-1">
                 {menuCategories.map((cat) => {
-                  const catData = menuItems.find((m) => m.category === cat);
+                  const catData = supabaseMenuCategories.find((m) => m.category === cat);
                   return (
                     <button
                       key={cat}
@@ -440,7 +440,7 @@ export default function RestaurantDetailsPage() {
 
             {/* Menu items */}
             <div className="min-w-0 flex-1">
-              {menuItems.map((cat) => (
+              {supabaseMenuCategories.map((cat) => (
                 <div key={cat.id} className="mb-8">
                   <button
                     onClick={() =>
