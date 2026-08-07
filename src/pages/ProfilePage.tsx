@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { Camera, Edit2, Mail, Phone, Calendar, User as UserIcon, MapPin, Plus, Pencil, Trash2, X } from "lucide-react";
+import { Camera, Edit2, Mail, Phone, Calendar, User as UserIcon, MapPin, Plus, Pencil, Trash2, X, Loader2 } from "lucide-react";
 import { useProfile, type Address } from "@/contexts/ProfileContext";
-import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/Button";
+import { toast } from "sonner";
 
 export default function ProfilePage() {
-  const { user } = useAuth();
   const { profile, updateProfile, addresses, addAddress, updateAddress, deleteAddress } = useProfile();
   
   // Personal Info Modal state
@@ -16,11 +15,14 @@ export default function ProfilePage() {
   const [editingAddress, setEditingAddress] = useState<Address | null>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   
+  // Saving state
+  const [isSaving, setIsSaving] = useState(false);
+  
   // Form state
   const [formData, setFormData] = useState({
-    name: user?.name || profile.name,
-    email: user?.email || profile.email,
-    phone: user?.phone || profile.phone,
+    name: profile.name,
+    email: profile.email,
+    phone: profile.phone,
     dob: profile.dob,
     gender: profile.gender,
   });
@@ -38,6 +40,17 @@ export default function ProfilePage() {
   // Validation errors
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [addressErrors, setAddressErrors] = useState<Record<string, string>>({});
+
+  // Sync form data when profile changes
+  useState(() => {
+    setFormData({
+      name: profile.name,
+      email: profile.email,
+      phone: profile.phone,
+      dob: profile.dob,
+      gender: profile.gender,
+    });
+  });
 
   // Get initials from name
   const getInitials = (name: string) => {
@@ -143,27 +156,39 @@ export default function ProfilePage() {
     return Object.keys(newErrors).length === 0;
   };
 
-  // Handle personal info save
-  const handleSave = () => {
+  // Handle personal info save - async with Supabase update
+  const handleSave = async () => {
     if (validateForm()) {
-      updateProfile({
-        name: formData.name.trim(),
-        email: formData.email.trim(),
-        phone: formData.phone.trim(),
-        dob: formData.dob,
-        gender: formData.gender,
-      });
-      setIsEditModalOpen(false);
-      setErrors({});
+      setIsSaving(true);
+      try {
+        await updateProfile({
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          phone: formData.phone.trim(),
+          dob: formData.dob,
+          gender: formData.gender,
+        });
+        toast.success("Profile Updated", {
+          description: "Your profile has been saved successfully.",
+        });
+        setIsEditModalOpen(false);
+        setErrors({});
+      } catch (error) {
+        toast.error("Update Failed", {
+          description: "Unable to save your profile. Please try again.",
+        });
+      } finally {
+        setIsSaving(false);
+      }
     }
   };
 
   // Handle cancel
   const handleCancel = () => {
     setFormData({
-      name: user?.name || profile.name,
-      email: user?.email || profile.email,
-      phone: user?.phone || profile.phone,
+      name: profile.name,
+      email: profile.email,
+      phone: profile.phone,
       dob: profile.dob,
       gender: profile.gender,
     });
@@ -275,16 +300,16 @@ export default function ProfilePage() {
               {profile.avatar ? (
                 <img
                   src={profile.avatar}
-                  alt={user?.name || profile.name || "Profile"}
+                  alt={profile.name || "Profile"}
                   className="h-32 w-32 rounded-full border-4 border-white object-cover shadow-lg"
                 />
               ) : (
                 <div
                   className={`flex h-32 w-32 items-center justify-center rounded-full border-4 border-white text-4xl font-bold text-white shadow-lg ${getAvatarColor(
-                    profile.name
+                    profile.name || "User"
                   )}`}
                 >
-                  {getInitials(profile.name)}
+                  {getInitials(profile.name || "U")}
                 </div>
               )}
               <button className="absolute bottom-1 right-1 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-md transition-transform hover:scale-105">
@@ -294,9 +319,9 @@ export default function ProfilePage() {
 
             {/* Profile Info */}
             <div className="flex-1 text-center sm:text-left">
-              <h1 className="text-3xl font-bold text-white">{user?.name || profile.name}</h1>
-              <p className="mt-1 text-lg text-white/90">{user?.email || profile.email}</p>
-              <p className="mt-1 text-white/80">{user?.phone || profile.phone}</p>
+              <h1 className="text-3xl font-bold text-white">{profile.name || "User"}</h1>
+              <p className="mt-1 text-lg text-white/90">{profile.email}</p>
+              <p className="mt-1 text-white/80">{profile.phone || "No phone"}</p>
             </div>
           </div>
         </div>
@@ -327,7 +352,7 @@ export default function ProfilePage() {
               </div>
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Full Name</p>
-                <p className="text-base font-semibold text-foreground">{user?.name || profile.name}</p>
+                <p className="text-base font-semibold text-foreground">{profile.name || "Not set"}</p>
               </div>
             </div>
 
@@ -338,7 +363,7 @@ export default function ProfilePage() {
               </div>
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Email</p>
-                <p className="text-base font-semibold text-foreground">{user?.email || profile.email}</p>
+                <p className="text-base font-semibold text-foreground">{profile.email || "Not set"}</p>
               </div>
             </div>
 
@@ -349,7 +374,7 @@ export default function ProfilePage() {
               </div>
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Phone Number</p>
-                <p className="text-base font-semibold text-foreground">{user?.phone || profile.phone}</p>
+                <p className="text-base font-semibold text-foreground">{profile.phone || "Not set"}</p>
               </div>
             </div>
 
@@ -577,11 +602,18 @@ export default function ProfilePage() {
 
             {/* Action Buttons */}
             <div className="mt-6 flex justify-end gap-3">
-              <Button variant="outline" onClick={handleCancel}>
+              <Button variant="outline" onClick={handleCancel} disabled={isSaving}>
                 Cancel
               </Button>
-              <Button onClick={handleSave} className="bg-primary hover:bg-primary/90">
-                Save
+              <Button onClick={handleSave} disabled={isSaving} className="bg-primary hover:bg-primary/90">
+                {isSaving ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  "Save"
+                )}
               </Button>
             </div>
           </div>

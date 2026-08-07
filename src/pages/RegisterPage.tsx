@@ -78,8 +78,8 @@ export default function RegisterPage() {
 
     setIsSubmitting(true);
 
-    // Use Supabase registration
-    const result = await register(email, password, fullName);
+    // Use Supabase registration with phone
+    const result = await register(email, password, fullName, phone);
 
     setIsSubmitting(false);
 

@@ -13,7 +13,6 @@ export default function LoginPage() {
   // Form state
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   // Validation errors
@@ -45,7 +44,7 @@ export default function LoginPage() {
 
     setErrors({});
 
-    // Mock login
+    // Use Supabase login
     const result = await login(email, password);
 
     if (result.success) {
@@ -93,7 +92,7 @@ export default function LoginPage() {
                     setEmail(e.target.value);
                     if (errors.email) setErrors({ ...errors, email: undefined });
                   }}
-                  placeholder="demo@foodhub.com"
+                  placeholder="you@example.com"
                   className={`w-full rounded-xl border-2 px-4 py-3 transition-all focus:outline-none focus:ring-2 focus:ring-orange-500/20 ${
                     errors.email
                       ? "border-red-300 bg-red-50"
@@ -111,12 +110,12 @@ export default function LoginPage() {
                   <label htmlFor="password" className="block text-sm font-medium text-foreground">
                     Password
                   </label>
-                  <button
-                    type="button"
+                  <Link
+                    to="/forgot-password"
                     className="text-sm font-medium text-orange-600 hover:text-orange-700 hover:underline"
                   >
                     Forgot Password?
-                  </button>
+                  </Link>
                 </div>
                 <div className="relative">
                   <input
@@ -151,20 +150,6 @@ export default function LoginPage() {
                 )}
               </div>
 
-              {/* Remember Me */}
-              <div className="flex items-center gap-2">
-                <input
-                  id="remember"
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="h-5 w-5 rounded border-gray-300 text-orange-500 focus:ring-orange-500"
-                />
-                <label htmlFor="remember" className="text-sm text-muted-foreground">
-                  Remember me
-                </label>
-              </div>
-
               {/* Login Button */}
               <button
                 type="submit"
@@ -197,13 +182,6 @@ export default function LoginPage() {
               Create Account
             </Link>
           </div>
-        </div>
-
-        {/* Demo Credentials Hint */}
-        <div className="mt-6 rounded-2xl bg-orange-50 p-4 text-center">
-          <p className="text-sm text-orange-700">
-            <span className="font-semibold">Demo Account:</span> demo@foodhub.com / foodhub123
-          </p>
         </div>
       </div>
     </div>

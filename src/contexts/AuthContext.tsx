@@ -20,17 +20,28 @@ interface Session {
   user: User;
 }
 
+// Profile from profiles table
+interface ProfileData {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  avatar_url: string | null;
+}
+
 // Auth context type
 interface AuthContextType {
   user: User | null;
+  profile: ProfileData | null;
   session: Session | null;
   loading: boolean;
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
-  register: (email: string, password: string, name?: string) => Promise<{ success: boolean; error?: string }>;
+  register: (email: string, password: string, name?: string, phone?: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   forgotPassword: (email: string) => Promise<{ success: boolean; error?: string }>;
+  refreshProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -50,10 +61,49 @@ function extractUser(supabaseUser: import("@supabase/supabase-js").User | null):
   };
 }
 
+// Fetch profile from profiles table
+async function fetchProfile(userId: string): Promise<ProfileData | null> {
+  if (!supabase) return null;
+  
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", userId)
+    .single();
+  
+  if (error || !data) return null;
+  return data as ProfileData;
+}
+
+// Create profile in profiles table
+async function createProfile(userId: string, fullName: string, email: string, phone?: string): Promise<boolean> {
+  if (!supabase) return false;
+  
+  const { error } = await supabase
+    .from("profiles")
+    .insert({
+      id: userId,
+      full_name: fullName,
+      email: email,
+      phone: phone || null,
+    });
+  
+  return !error;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<ProfileData | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+
+  // Refresh profile from database
+  const refreshProfile = async () => {
+    if (!supabase || !user) return;
+    
+    const profileData = await fetchProfile(user.id);
+    setProfile(profileData);
+  };
 
   // Auto-restore session on startup
   useEffect(() => {
@@ -71,6 +121,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (currentSession) {
           setSession(currentSession as unknown as Session);
           setUser(extractUser(currentSession.user));
+          
+          // Fetch profile from database
+          const profileData = await fetchProfile(currentSession.user.id);
+          setProfile(profileData);
         }
       } catch (error) {
         console.error("Error initializing auth:", error);
@@ -90,9 +144,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (newSession) {
             setSession(newSession as unknown as Session);
             setUser(extractUser(newSession.user));
+            
+            // Fetch profile from database
+            const profileData = await fetchProfile(newSession.user.id);
+            setProfile(profileData);
           } else {
             setSession(null);
             setUser(null);
+            setProfile(null);
           }
           
           setLoading(false);
@@ -127,6 +186,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (data.session) {
         setSession(data.session as unknown as Session);
         setUser(extractUser(data.user));
+        
+        // Fetch profile from database
+        const profileData = await fetchProfile(data.user.id);
+        setProfile(profileData);
       }
 
       setLoading(false);
@@ -138,7 +201,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   // Register function
-  const register = async (email: string, password: string, name?: string): Promise<{ success: boolean; error?: string }> => {
+  const register = async (email: string, password: string, name?: string, phone?: string): Promise<{ success: boolean; error?: string }> => {
     if (!supabase) {
       return { success: false, error: "Authentication service not configured." };
     }
@@ -152,6 +215,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         options: {
           data: {
             full_name: name || "",
+            phone: phone || "",
           },
         },
       });
@@ -168,9 +232,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { success: true };
       }
 
-      if (data.session) {
+      if (data.session && data.user) {
         setSession(data.session as unknown as Session);
         setUser(extractUser(data.user));
+        
+        // Create profile in database
+        await createProfile(data.user.id, name || "", email, phone);
+        
+        // Fetch the newly created profile
+        const profileData = await fetchProfile(data.user.id);
+        setProfile(profileData);
       }
 
       setLoading(false);
@@ -189,6 +260,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await supabase.auth.signOut();
       setSession(null);
       setUser(null);
+      setProfile(null);
     } catch (error) {
       console.error("Error during logout:", error);
     }
@@ -224,6 +296,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{
         user,
+        profile,
         session,
         loading,
         isLoading: loading,
@@ -232,6 +305,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         register,
         logout,
         forgotPassword,
+        refreshProfile,
       }}
     >
       {children}
