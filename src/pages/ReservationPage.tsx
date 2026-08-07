@@ -1,20 +1,9 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Star, MapPin, Clock, ArrowLeft, Calendar, Users, Phone, Gift, MessageSquare } from "lucide-react";
-import restaurants from "@/data/restaurants.json";
-
-interface Restaurant {
-  id: string;
-  name: string;
-  cuisine: string;
-  rating: number;
-  reviewCount?: number;
-  image: string;
-  logo?: string;
-  address?: string;
-  deliveryTime?: string;
-  open?: boolean;
-}
+import { Star, MapPin, Clock, ArrowLeft, Calendar, Users, Phone, Gift, MessageSquare, RefreshCw } from "lucide-react";
+import { EmptyState } from "@/components/EmptyState";
+import { Button } from "@/components/Button";
+import { fetchRestaurantById, parseRestaurantForDisplay } from "@/services/restaurants";
 
 const TIME_SLOTS = [
   "12:00 PM",
@@ -43,7 +32,9 @@ const OCCASIONS = [
 export default function ReservationPage() {
   const { restaurantId } = useParams<{ restaurantId: string }>();
   const navigate = useNavigate();
-  const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
+  const [restaurant, setRestaurant] = useState<ReturnType<typeof parseRestaurantForDisplay> | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
     date: "",
@@ -56,13 +47,23 @@ export default function ReservationPage() {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  useEffect(() => {
-    if (restaurantId) {
-      const found = restaurants.find((r) => r.id === restaurantId);
-      if (found) {
-        setRestaurant(found);
-      }
+  const fetchData = async () => {
+    if (!restaurantId) return;
+    setLoading(true);
+    setError(null);
+    const { data, error: fetchError } = await fetchRestaurantById(restaurantId);
+    if (fetchError) {
+      setError(fetchError);
+    } else if (data) {
+      setRestaurant(parseRestaurantForDisplay(data));
+    } else {
+      setError("Restaurant not found");
     }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchData();
   }, [restaurantId]);
 
   const validateForm = () => {
@@ -96,7 +97,6 @@ export default function ReservationPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (validateForm()) {
-      // Navigate to success page with reservation data in state
       navigate("/reservation-success", {
         state: {
           restaurant: restaurant?.name,
@@ -128,10 +128,30 @@ export default function ReservationPage() {
     }
   };
 
-  if (!restaurant) {
+  // Loading state
+  if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <p className="text-muted-foreground">Loading restaurant...</p>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error || !restaurant) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4">
+        <EmptyState
+          title="Restaurant not found"
+          description={error || "Unable to load restaurant details."}
+          icon="error"
+          actionLabel="Go Back"
+          onAction={() => navigate(-1)}
+        />
+        <Button onClick={fetchData} variant="outline" className="gap-2">
+          <RefreshCw className="h-4 w-4" />
+          Retry
+        </Button>
       </div>
     );
   }
@@ -170,7 +190,7 @@ export default function ReservationPage() {
 
                   <div className="mt-3 flex items-center gap-1">
                     <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                    <span className="font-semibold">{restaurant.rating}</span>
+                    <span className="font-semibold">{restaurant.rating ?? "N/A"}</span>
                     <span className="text-sm text-muted-foreground">
                       ({restaurant.reviewCount?.toLocaleString() ?? 0} reviews)
                     </span>

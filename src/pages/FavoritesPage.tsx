@@ -1,11 +1,12 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Search, Filter, X, Heart, Star, Clock, Truck } from "lucide-react";
+import { Search, Filter, X, Heart, Star, Clock, Truck, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/Button";
 import { EmptyState } from "@/components/EmptyState";
+import { LoadingSkeleton } from "@/components/LoadingSkeleton";
 import { useFavorites } from "@/contexts/FavoritesContext";
-import restaurants from "@/data/restaurants.json";
+import { fetchRestaurants, parseRestaurantForDisplay, type Restaurant } from "@/services/restaurants";
 
 type SortOption = "rating" | "delivery" | "alphabetical";
 
@@ -15,17 +16,38 @@ export default function FavoritesPage() {
   const [selectedCuisine, setSelectedCuisine] = useState<string>("");
   const [sortBy, setSortBy] = useState<SortOption>("rating");
   const [showFilter, setShowFilter] = useState(false);
+  const [allRestaurants, setAllRestaurants] = useState<Restaurant[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchData = async () => {
+    setLoading(true);
+    setError(null);
+    const { data, error: fetchError } = await fetchRestaurants();
+    if (fetchError) {
+      setError(fetchError);
+    } else {
+      setAllRestaurants(data || []);
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   // Get favorite restaurants with full data
   const favoriteRestaurants = useMemo(() => {
-    return restaurants.filter((r) => isFavorite(r.id));
-  }, [favorites]);
+    return allRestaurants.filter((r) => isFavorite(r.id)).map(parseRestaurantForDisplay);
+  }, [allRestaurants, favorites]);
 
   // Extract unique cuisines from favorites
   const availableCuisines = useMemo(() => {
     const cuisines = new Set<string>();
     favoriteRestaurants.forEach((r) => {
-      r.cuisine.split(",").forEach((c) => cuisines.add(c.trim()));
+      if (r.cuisine) {
+        r.cuisine.split(",").forEach((c) => cuisines.add(c.trim()));
+      }
     });
     return Array.from(cuisines).sort();
   }, [favoriteRestaurants]);
@@ -40,26 +62,26 @@ export default function FavoritesPage() {
       result = result.filter(
         (r) =>
           r.name.toLowerCase().includes(query) ||
-          r.cuisine.toLowerCase().includes(query)
+          (r.cuisine && r.cuisine.toLowerCase().includes(query))
       );
     }
 
     // Cuisine filter
     if (selectedCuisine) {
       result = result.filter((r) =>
-        r.cuisine.toLowerCase().includes(selectedCuisine.toLowerCase())
+        r.cuisine && r.cuisine.toLowerCase().includes(selectedCuisine.toLowerCase())
       );
     }
 
     // Sort
     switch (sortBy) {
       case "rating":
-        result.sort((a, b) => b.rating - a.rating);
+        result.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
         break;
       case "delivery":
         result.sort((a, b) => {
-          const aTime = parseInt(a.deliveryTime.split("-")[0]);
-          const bTime = parseInt(b.deliveryTime.split("-")[0]);
+          const aTime = parseInt((a.deliveryTime || "30-40").split("-")[0]);
+          const bTime = parseInt((b.deliveryTime || "30-40").split("-")[0]);
           return aTime - bTime;
         });
         break;
@@ -76,6 +98,48 @@ export default function FavoritesPage() {
     e.stopPropagation();
     toggleFavorite(id);
   };
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen w-full overflow-x-hidden bg-gray-50">
+        <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-8">
+          <div className="mb-8">
+            <h1 className="mb-2 text-3xl font-bold text-foreground sm:text-4xl">My Favorites</h1>
+            <p className="text-muted-foreground">Loading...</p>
+          </div>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <LoadingSkeleton key={i} className="h-80 w-full rounded-2xl" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="min-h-screen w-full overflow-x-hidden bg-gray-50">
+        <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-8">
+          <EmptyState
+            title="Failed to load restaurants"
+            description={error}
+            icon="error"
+            actionLabel="Try Again"
+            onAction={fetchData}
+          />
+          <div className="mt-4 flex justify-center">
+            <Button onClick={fetchData} variant="outline" className="gap-2">
+              <RefreshCw className="h-4 w-4" />
+              Retry
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (favorites.size === 0) {
     return (
@@ -239,7 +303,7 @@ export default function FavoritesPage() {
                   {/* Image Section */}
                   <div className="relative h-48 overflow-hidden">
                     <img
-                      src={restaurant.image}
+                      src={restaurant.image || restaurant.logo || ""}
                       alt={restaurant.name}
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                     />
@@ -256,7 +320,7 @@ export default function FavoritesPage() {
                     {/* Restaurant Logo */}
                     <div className="absolute bottom-4 left-4 flex h-14 w-14 items-center justify-center rounded-full bg-white p-1 shadow-lg">
                       <img
-                        src={restaurant.logo || restaurant.image}
+                        src={restaurant.logo || restaurant.image || ""}
                         alt={`${restaurant.name} logo`}
                         className="h-full w-full rounded-full object-cover"
                       />
@@ -276,7 +340,7 @@ export default function FavoritesPage() {
                       </div>
                       <div className="ml-2 flex items-center gap-1 rounded-md bg-green-600 px-2 py-1 text-xs font-semibold text-white">
                         <Star className="h-3 w-3 fill-current" />
-                        {restaurant.rating}
+                        {restaurant.rating ?? "N/A"}
                       </div>
                     </div>
 
