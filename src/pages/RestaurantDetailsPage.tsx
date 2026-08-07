@@ -185,7 +185,7 @@ export default function RestaurantDetailsPage() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <p className="text-muted-foreground mb-4">Loading restaurant...</p>
+          <p className="text-muted-foreground mb-4">Loading currentRestaurant...</p>
         </div>
       </div>
     );
@@ -202,7 +202,8 @@ export default function RestaurantDetailsPage() {
     );
   }
 
-  const reviews = generateReviews(restaurant.name, restaurant.rating ?? 0);
+  const currentRestaurant = restaurant;
+  const reviews = generateReviews(currentRestaurant.name, currentRestaurant.rating ?? 0);
 
   // Similar restaurants -- disabled pending Supabase migration
   const similarRestaurants: Array<{
@@ -228,11 +229,11 @@ export default function RestaurantDetailsPage() {
 
     // Add to cart with restaurant info
     addItem(cartItem, {
-      id: restaurant.id,
-      name: restaurant.name,
-      image: restaurant.image,
-      logo: restaurant.logo,
-      deliveryFee: restaurant.deliveryFee,
+      id: currentRestaurant.id,
+      name: currentRestaurant.name,
+      image: currentRestaurant.image,
+      logo: currentRestaurant.logo,
+      deliveryFee: currentRestaurant.deliveryFee,
     });
 
     // Show added animation
@@ -250,8 +251,8 @@ export default function RestaurantDetailsPage() {
     if (!restaurant) return;
     if (navigator.share) {
       navigator.share({
-        title: restaurant.name,
-        text: `Check out ${restaurant.name} on FoodHub!`,
+        title: currentRestaurant.name,
+        text: `Check out ${currentRestaurant.name} on FoodHub!`,
         url: window.location.href,
       });
     } else {
@@ -268,8 +269,8 @@ export default function RestaurantDetailsPage() {
       <div className="relative">
         <div className="h-64 w-full overflow-hidden bg-muted">
           <img
-            src={restaurant.image || restaurant.logo || ""}
-            alt={restaurant.name}
+            src={currentRestaurant.image || currentRestaurant.logo || ""}
+            alt={currentRestaurant.name}
             className="h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
@@ -319,8 +320,8 @@ export default function RestaurantDetailsPage() {
         <div className="absolute bottom-0 left-6 translate-y-1/2">
           <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-white p-1.5 shadow-xl ring-4 ring-white">
             <img
-              src={restaurant.logo || restaurant.image || ""}
-              alt={`${restaurant.name} logo`}
+              src={currentRestaurant.logo || currentRestaurant.image || ""}
+              alt={`${currentRestaurant.name} logo`}
               className="h-full w-full rounded-xl object-cover"
             />
           </div>
@@ -333,8 +334,8 @@ export default function RestaurantDetailsPage() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-3">
-                <h1 className="text-2xl font-bold text-foreground">{restaurant.name}</h1>
-                {restaurant.veg ? (
+                <h1 className="text-2xl font-bold text-foreground">{currentRestaurant.name}</h1>
+                {currentRestaurant.veg ? (
                   <div className="flex h-6 w-6 items-center justify-center rounded border-2 border-green-600 bg-white shadow">
                     <CircleDot className="h-3.5 w-3.5 text-green-600" />
                   </div>
@@ -344,18 +345,18 @@ export default function RestaurantDetailsPage() {
                   </div>
                 )}
               </div>
-              <p className="mt-1 text-sm text-muted-foreground">{restaurant.cuisine}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{currentRestaurant.cuisine}</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                {restaurant.priceForTwo} for two
+                {currentRestaurant.priceForTwo} for two
               </p>
             </div>
 
             <div className="flex flex-col items-end gap-1">
               <div className="flex items-center gap-1 rounded-md bg-green-600 px-2.5 py-1.5 text-sm font-semibold text-white">
                 <Star className="h-3.5 w-3.5 fill-current" />
-                {restaurant.rating}
+                {currentRestaurant.rating}
                 <span className="ml-1 text-white/80 text-xs">
-                  ({restaurant.reviewCount?.toLocaleString() ?? 0})
+                  ({currentRestaurant.reviewCount?.toLocaleString() ?? 0})
                 </span>
               </div>
             </div>
@@ -365,24 +366,24 @@ export default function RestaurantDetailsPage() {
           <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border pt-4 text-sm text-muted-foreground">
             <div className="flex items-center gap-1.5">
               <Clock className="h-4 w-4 text-primary" />
-              <span>{restaurant.deliveryTime}</span>
+              <span>{currentRestaurant.deliveryTime}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <Truck className="h-4 w-4 text-primary" />
-              <span>{restaurant.deliveryFee}</span>
+              <span>{currentRestaurant.deliveryFee}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <MapPin className="h-4 w-4 text-primary" />
-              <span>{restaurant.distance}</span>
+              <span>{currentRestaurant.distance}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span
                 className={cn(
                   "h-2 w-2 rounded-full",
-                  restaurant.open ? "bg-green-500" : "bg-red-500"
+                  currentRestaurant.open ? "bg-green-500" : "bg-red-500"
                 )}
               />
-              <span>{restaurant.open ? "Open" : "Closed"}</span>
+              <span>{currentRestaurant.open ? "Open" : "Closed"}</span>
             </div>
           </div>
 
@@ -661,14 +662,14 @@ export default function RestaurantDetailsPage() {
             {/* Rating summary */}
             <div className="flex items-center gap-6 rounded-xl border border-border bg-white p-6">
               <div className="text-center">
-                <div className="text-5xl font-bold text-foreground">{restaurant.rating}</div>
+                <div className="text-5xl font-bold text-foreground">{currentRestaurant.rating}</div>
                 <div className="mt-1 flex items-center justify-center gap-0.5">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star
                       key={i}
                       className={cn(
                         "h-4 w-4",
-                        i < Math.floor(restaurant.rating ?? 0)
+                        i < Math.floor(currentRestaurant.rating ?? 0)
                           ? "fill-yellow-400 text-yellow-400"
                           : "fill-muted text-muted"
                       )}
@@ -676,7 +677,7 @@ export default function RestaurantDetailsPage() {
                   ))}
                 </div>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {restaurant.reviewCount?.toLocaleString() ?? 0} reviews
+                  {currentRestaurant.reviewCount?.toLocaleString() ?? 0} reviews
                 </p>
               </div>
               <div className="h-16 w-px bg-border" />
@@ -752,9 +753,9 @@ export default function RestaurantDetailsPage() {
                 About
               </h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                {restaurant.name} is a popular dining destination known for its authentic {" "}
-                {restaurant.cuisine} cuisine. With a rating of {restaurant.rating} stars from {" "}
-                {restaurant.reviewCount?.toLocaleString() ?? 0} happy customers, we are committed
+                {currentRestaurant.name} is a popular dining destination known for its authentic {" "}
+                {currentRestaurant.cuisine} cuisine. With a rating of {currentRestaurant.rating} stars from {" "}
+                {currentRestaurant.reviewCount?.toLocaleString() ?? 0} happy customers, we are committed
                 to delivering fresh, hygienic, and delicious food right to your doorstep.
               </p>
             </div>
@@ -806,10 +807,10 @@ export default function RestaurantDetailsPage() {
               </h3>
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                 {[
-                  { label: "Rating", value: `${restaurant.rating} ★` },
-                  { label: "Reviews", value: `${restaurant.reviewCount?.toLocaleString() ?? 0}+` },
-                  { label: "Delivery", value: restaurant.deliveryTime },
-                  { label: "Distance", value: restaurant.distance },
+                  { label: "Rating", value: `${currentRestaurant.rating} ★` },
+                  { label: "Reviews", value: `${currentRestaurant.reviewCount?.toLocaleString() ?? 0}+` },
+                  { label: "Delivery", value: currentRestaurant.deliveryTime },
+                  { label: "Distance", value: currentRestaurant.distance },
                 ].map((stat) => (
                   <div key={stat.label} className="text-center">
                     <div className="text-lg font-bold text-foreground">{stat.value}</div>
@@ -824,7 +825,7 @@ export default function RestaurantDetailsPage() {
               <div className="flex items-start gap-2 text-sm text-muted-foreground">
                 <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" />
                 <span>
-                  {restaurant.name}, MG Road Area, {restaurant.distance} from your location
+                  {currentRestaurant.name}, MG Road Area, {currentRestaurant.distance} from your location
                 </span>
               </div>
             </div>
