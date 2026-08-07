@@ -124,7 +124,7 @@ export default function CheckoutPage() {
       id: cartItem.id,
       item: cartItem.item,
       quantity: cartItem.quantity,
-      price: parseInt(cartItem.item.price.replace(/[^0-9]/g, "")) * cartItem.quantity,
+      price: parseFloat(cartItem.item.price.replace(/[^0-9.]/g, "")) * cartItem.quantity,
     }));
     
     // Save order to orders context

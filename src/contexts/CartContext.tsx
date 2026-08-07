@@ -55,7 +55,7 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 function parsePrice(priceStr: string): number {
   const match = priceStr.match(/[\d,]+/);
   if (match) {
-    return parseInt(match[0].replace(/,/g, ""), 10);
+    return parseFloat(match[0].replace(/,/g, ""));
   }
   return 0;
 }

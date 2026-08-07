@@ -24,7 +24,7 @@ export default function CartPage() {
     
     // Calculate totals
     const subtotal = items.reduce((sum, cartItem) => {
-        const price = parseInt(cartItem.item.price.replace(/[^0-9]/g, "")) || 0;
+        const price = parseFloat(cartItem.item.price.replace(/[^0-9.]/g, "")) || 0;
         return sum + (price * cartItem.quantity);
     }, 0);
     
@@ -167,7 +167,7 @@ export default function CartPage() {
                                     
                                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 12 }}>
                                         <span style={{ fontWeight: 600, color: "#3b82f6" }}>
-                                            {formatPrice(parseInt(cartItem.item.price.replace(/[^0-9]/g, "")) * cartItem.quantity)}
+                                            {formatPrice(parseFloat(cartItem.item.price.replace(/[^0-9.]/g, "")) * cartItem.quantity)}
                                         </span>
                                         
                                         {/* Quantity Controls */}
