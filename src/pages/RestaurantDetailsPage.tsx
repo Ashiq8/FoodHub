@@ -133,8 +133,8 @@ export default function RestaurantDetailsPage() {
 
   // Menu data from Supabase
   const [supabaseMenuCategories, setSupabaseMenuCategories] = useState<MenuCategory[]>([]);
-  const [_menuLoading, setMenuLoading] = useState(false);
-  const [_menuError, setMenuError] = useState<string | null>(null);
+  const [menuLoading, setMenuLoading] = useState(false);
+  const [menuError, setMenuError] = useState<string | null>(null);
 
   // Fetch menu items from Supabase
   useEffect(() => {
@@ -401,6 +401,72 @@ export default function RestaurantDetailsPage() {
         {/* ── Menu Tab ── */}
         {activeTab === "menu" && (
           <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
+            {/* Loading skeleton */}
+            {menuLoading && (
+              <>
+                <div className="lg:w-56 lg:flex-shrink-0">
+                  <div className="sticky top-24 space-y-2">
+                    {[1,2,3,4,5].map(i => <div key={i} className="h-10 w-full animate-pulse rounded-lg bg-muted" />)}
+                  </div>
+                </div>
+                <div className="min-w-0 flex-1 space-y-8">
+                  {[1,2,3].map(i => (
+                    <div key={i}>
+                      <div className="mb-3 h-6 w-32 animate-pulse rounded bg-muted" />
+                      <div className="space-y-3">
+                        {[1,2,3,4].map(j => (
+                          <div key={j} className="flex gap-4 rounded-xl border border-border bg-white p-3">
+                            <div className="min-w-0 flex-1 space-y-2">
+                              <div className="h-5 w-3/4 animate-pulse rounded bg-muted" />
+                              <div className="h-4 w-1/2 animate-pulse rounded bg-muted" />
+                              <div className="h-4 w-full animate-pulse rounded bg-muted" />
+                            </div>
+                            <div className="h-20 w-24 animate-pulse rounded-lg bg-muted" />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {/* Error state */}
+            {menuError && (
+              <div className="flex w-full flex-col items-center justify-center rounded-xl border border-red-200 bg-red-50 p-8 text-center">
+                <div className="mb-2 text-4xl">⚠️</div>
+                <h3 className="mb-1 text-lg font-semibold text-red-700">Failed to load menu</h3>
+                <p className="mb-4 text-sm text-red-600">{menuError}</p>
+                <button
+                  onClick={() => {
+                    if (id) {
+                      setMenuError(null);
+                      setMenuLoading(true);
+                      fetchMenuItemsByRestaurant(id)
+                        .then(setSupabaseMenuCategories)
+                        .catch(e => setMenuError(e instanceof Error ? e.message : "Failed to load menu"))
+                        .finally(() => setMenuLoading(false));
+                    }
+                  }}
+                  className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700"
+                >
+                  Try Again
+                </button>
+              </div>
+            )}
+
+            {/* Empty state */}
+            {!menuLoading && !menuError && supabaseMenuCategories.length === 0 && (
+              <div className="flex w-full flex-col items-center justify-center rounded-xl border border-border bg-white p-12 text-center">
+                <Utensils className="mb-3 h-12 w-12 text-muted-foreground" />
+                <h3 className="mb-1 text-lg font-semibold text-foreground">No menu available</h3>
+                <p className="text-sm text-muted-foreground">This restaurant hasn't added their menu yet.</p>
+              </div>
+            )}
+
+            {/* Menu content */}
+            {!menuLoading && !menuError && supabaseMenuCategories.length > 0 && (
+              <>
             {/* Category sidebar */}
             <div className="lg:w-56 lg:flex-shrink-0">
               <div className="sticky top-24 space-y-1">
@@ -548,6 +614,8 @@ export default function RestaurantDetailsPage() {
                 </div>
               ))}
             </div>
+              </>
+            )}
           </div>
         )}
 
