@@ -122,7 +122,29 @@ export default function RestaurantDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
-  const restaurant = restaurants.find((r) => r.id === id)!
+  const [restaurant, setRestaurant] = useState<RestaurantWithParsed | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function loadRestaurant() {
+      if (!id) {
+        setError("No restaurant ID provided");
+        setLoading(false);
+        return;
+      }
+      const result = await fetchRestaurantById(id);
+      if (result.error || !result.data) {
+        setError(result.error || "Restaurant not found");
+        setRestaurant(null);
+      } else {
+        setRestaurant(parseRestaurantForDisplay(result.data));
+        setError("");
+      }
+      setLoading(false);
+    }
+    loadRestaurant();
+  }, [id]);
 
   // Use the cart context
   const { addItem, totalItems } = useCart();
@@ -160,11 +182,21 @@ export default function RestaurantDetailsPage() {
     loadMenu();
   }, [id]);
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-muted-foreground mb-4">Loading restaurant...</p>
+        </div>
+      </div>
+    );
+  }
+
   if (!restaurant) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <p className="text-muted-foreground mb-4">Restaurant not found</p>
+          <p className="text-muted-foreground mb-4">{error || "Restaurant not found"}</p>
           <Button onClick={() => navigate("/#/restaurants")}>Back to Restaurants</Button>
         </div>
       </div>
@@ -174,7 +206,7 @@ export default function RestaurantDetailsPage() {
   const reviews = generateReviews(restaurant.name, restaurant.rating);
 
   // Similar restaurants (same cuisine, different id)
-  const similarRestaurants = restaurants
+  const similarRestaurants = (restaurants || [])
     .filter(
       (r) =>
         r.id !== restaurant.id &&
