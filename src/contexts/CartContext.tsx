@@ -1,4 +1,6 @@
-import { createContext, useContext, useState, useCallback, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useState, useCallback, useMemo, useEffect, type ReactNode } from "react";
+import { supabase } from "@/lib/supabase";
+import { useAuth } from "./AuthContext";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -23,7 +25,7 @@ export interface Restaurant {
 }
 
 export interface CartItem {
-  id: string; // unique cart item id
+  id: string; // unique cart item id (cart_items.id from DB)
   item: MenuItem;
   restaurant: Restaurant;
   quantity: number;
@@ -44,6 +46,7 @@ interface CartContextType {
   grandTotal: number;
   restaurant: Restaurant | null;
   isEmpty: boolean;
+  loading: boolean;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -64,7 +67,116 @@ function parseDeliveryFee(feeStr: string | undefined): number {
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
+  const { user, isAuthenticated } = useAuth();
   const [items, setItems] = useState<CartItem[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  // Fetch cart items from Supabase
+  const fetchCartItems = useCallback(async () => {
+    if (!supabase || !user) {
+      setItems([]);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { data: cartData, error } = await supabase
+        .from("cart_items")
+        .select("*")
+        .eq("user_id", user.id);
+
+      if (error) {
+        console.error("Error fetching cart:", error);
+        setItems([]);
+        setLoading(false);
+        return;
+      }
+
+      if (!cartData || cartData.length === 0) {
+        setItems([]);
+        setLoading(false);
+        return;
+      }
+
+      // Fetch menu items details
+      const menuItemIds = cartData.map((ci) => ci.menu_item_id);
+      const { data: menuItems, error: menuError } = await supabase
+        .from("menu_items")
+        .select("*")
+        .in("id", menuItemIds);
+
+      if (menuError) {
+        console.error("Error fetching menu items:", menuError);
+        setItems([]);
+        setLoading(false);
+        return;
+      }
+
+      // Create a map of menu items by id
+      const menuItemMap = new Map<string, MenuItem>(
+        (menuItems || []).map((mi) => [
+          mi.id,
+          {
+            id: mi.id,
+            name: mi.name,
+            description: mi.description || "",
+            price: `₹${mi.price}`,
+            veg: mi.is_veg ?? true,
+            rating: mi.rating ?? 4.3,
+            prepTime: mi.preparation_time ? `${mi.preparation_time} min` : "20 min",
+            image:
+              mi.image_url && mi.image_url.trim() !== ""
+                ? mi.image_url
+                : "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&h=200&fit=crop",
+            popular: mi.popular ?? false,
+          },
+        ])
+      );
+
+      // Get restaurant info from first item (we assume cart items are from same restaurant)
+      let restaurantInfo: Restaurant | null = null;
+      if (menuItems && menuItems.length > 0) {
+        const firstMenuItem = menuItems[0];
+        restaurantInfo = {
+          id: firstMenuItem.restaurant_id,
+          name: firstMenuItem.restaurant_name || "Restaurant",
+          image: firstMenuItem.restaurant_image,
+          logo: firstMenuItem.restaurant_logo,
+          deliveryFee: firstMenuItem.restaurant_delivery_fee,
+        };
+      }
+
+      // Build cart items - filter out any null values
+      const cartItems: CartItem[] = [];
+      for (const ci of cartData) {
+        const menuItem = menuItemMap.get(ci.menu_item_id);
+        if (menuItem && restaurantInfo) {
+          cartItems.push({
+            id: ci.id,
+            item: menuItem,
+            restaurant: restaurantInfo,
+            quantity: ci.quantity,
+          });
+        }
+      }
+
+      setItems(cartItems);
+    } catch (err) {
+      console.error("Error in fetchCartItems:", err);
+      setItems([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
+
+  // Fetch cart when user logs in
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      fetchCartItems();
+    } else {
+      setItems([]);
+    }
+  }, [isAuthenticated, user, fetchCartItems]);
 
   // Get the restaurant from the first item (all items should be from same restaurant)
   const restaurant = useMemo<Restaurant | null>(() => {
@@ -91,73 +203,153 @@ export function CartProvider({ children }: { children: ReactNode }) {
     };
   }, [items, restaurant]);
 
-  const addItem = useCallback((item: MenuItem, restaurant: Restaurant) => {
-    setItems((prev) => {
-      // Check if item already exists in cart
-      const existingIndex = prev.findIndex(
-        (cartItem) => cartItem.item.id === item.id && cartItem.restaurant.id === restaurant.id
-      );
+  const addItem = useCallback(
+    async (item: MenuItem, rest: Restaurant) => {
+      if (!supabase || !user) return;
 
-      if (existingIndex >= 0) {
-        // Increment quantity
-        const updated = [...prev];
-        updated[existingIndex] = {
-          ...updated[existingIndex],
-          quantity: updated[existingIndex].quantity + 1,
-        };
-        return updated;
-      } else {
-        // Add new item with unique id
-        return [
-          ...prev,
-          {
-            id: `${item.id}-${Date.now()}`,
-            item,
-            restaurant,
-            quantity: 1,
-          },
-        ];
+      try {
+        // Check if item already exists in cart
+        const existingItem = items.find(
+          (ci) => ci.item.id === item.id && ci.restaurant.id === rest.id
+        );
+
+        if (existingItem) {
+          // Update quantity by incrementing
+          const { error } = await supabase
+            .from("cart_items")
+            .update({ quantity: existingItem.quantity + 1 })
+            .eq("id", existingItem.id);
+
+          if (!error) {
+            setItems((prev) =>
+              prev.map((ci) =>
+                ci.id === existingItem.id
+                  ? { ...ci, quantity: ci.quantity + 1 }
+                  : ci
+              )
+            );
+          }
+        } else {
+          // Insert new item
+          const { data, error } = await supabase
+            .from("cart_items")
+            .insert({
+              user_id: user.id,
+              menu_item_id: item.id,
+              quantity: 1,
+            })
+            .select()
+            .single();
+
+          if (!error && data) {
+            setItems((prev) => [
+              ...prev,
+              {
+                id: data.id,
+                item,
+                restaurant: rest,
+                quantity: 1,
+              },
+            ]);
+          }
+        }
+      } catch (err) {
+        console.error("Error adding item to cart:", err);
       }
-    });
-  }, []);
+    },
+    [user, items]
+  );
 
-  const removeItem = useCallback((cartItemId: string) => {
-    setItems((prev) => prev.filter((item) => item.id !== cartItemId));
-  }, []);
+  const removeItem = useCallback(
+    async (cartItemId: string) => {
+      if (!supabase) return;
 
-  const updateQuantity = useCallback((cartItemId: string, quantity: number) => {
-    if (quantity <= 0) {
-      setItems((prev) => prev.filter((item) => item.id !== cartItemId));
-    } else {
-      setItems((prev) =>
-        prev.map((item) =>
-          item.id === cartItemId ? { ...item, quantity } : item
-        )
-      );
+      try {
+        const { error } = await supabase
+          .from("cart_items")
+          .delete()
+          .eq("id", cartItemId);
+
+        if (!error) {
+          setItems((prev) => prev.filter((ci) => ci.id !== cartItemId));
+        }
+      } catch (err) {
+        console.error("Error removing item from cart:", err);
+      }
+    },
+    []
+  );
+
+  const updateQuantity = useCallback(
+    async (cartItemId: string, quantity: number) => {
+      if (!supabase) return;
+
+      if (quantity <= 0) {
+        // Remove item if quantity is 0 or less
+        const { error } = await supabase
+          .from("cart_items")
+          .delete()
+          .eq("id", cartItemId);
+
+        if (!error) {
+          setItems((prev) => prev.filter((ci) => ci.id !== cartItemId));
+        }
+      } else {
+        // Update quantity
+        const { error } = await supabase
+          .from("cart_items")
+          .update({ quantity })
+          .eq("id", cartItemId);
+
+        if (!error) {
+          setItems((prev) =>
+            prev.map((ci) => (ci.id === cartItemId ? { ...ci, quantity } : ci))
+          );
+        }
+      }
+    },
+    []
+  );
+
+  const incrementQuantity = useCallback(
+    async (cartItemId: string) => {
+      const item = items.find((ci) => ci.id === cartItemId);
+      if (item) {
+        await updateQuantity(cartItemId, item.quantity + 1);
+      }
+    },
+    [items, updateQuantity]
+  );
+
+  const decrementQuantity = useCallback(
+    async (cartItemId: string) => {
+      const item = items.find((ci) => ci.id === cartItemId);
+      if (item) {
+        await updateQuantity(cartItemId, item.quantity - 1);
+      }
+    },
+    [items, updateQuantity]
+  );
+
+  const clearCart = useCallback(async () => {
+    if (!supabase || !user) {
+      setItems([]);
+      return;
     }
-  }, []);
 
-  const incrementQuantity = useCallback((cartItemId: string) => {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === cartItemId ? { ...item, quantity: item.quantity + 1 } : item
-      )
-    );
-  }, []);
+    try {
+      const { error } = await supabase
+        .from("cart_items")
+        .delete()
+        .eq("user_id", user.id);
 
-  const decrementQuantity = useCallback((cartItemId: string) => {
-    setItems((prev) => {
-      return prev
-        .map((item) =>
-          item.id === cartItemId ? { ...item, quantity: item.quantity - 1 } : item
-        )
-        .filter((item) => item.quantity > 0);
-    });
-  }, []);
-
-  const clearCart = useCallback(() => {
-    setItems([]);
-  }, []);
+      if (!error) {
+        setItems([]);
+      }
+    } catch (err) {
+      console.error("Error clearing cart:", err);
+    }
+  }, [user]);
 
   const value = useMemo<CartContextType>(
     () => ({
@@ -175,6 +367,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       grandTotal: cartSummary.total,
       restaurant,
       isEmpty: items.length === 0,
+      loading,
     }),
     [
       items,
@@ -186,6 +379,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       clearCart,
       cartSummary,
       restaurant,
+      loading,
     ]
   );
 

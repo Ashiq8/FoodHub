@@ -30,6 +30,6 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
     return <Navigate to="/login" state={{ from: intendedPath }} replace />;
   }
 
-  // Authenticated - render children
-  return <>{children}</>;
+  // Authenticated - render children wrapped in a div to avoid fragment issues
+  return <div key="protected-content">{children}</div>;
 }

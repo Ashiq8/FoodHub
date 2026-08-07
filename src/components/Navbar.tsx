@@ -12,10 +12,26 @@ import { useAuth } from "@/contexts/AuthContext";
 const navLinks = [
   { name: "Home", href: "/" },
   { name: "Restaurants", href: "/restaurants" },
-  { name: "Favorites", href: "/favorites" },
-  { name: "My Orders", href: "/orders" },
-  { name: "Profile", href: "/profile" },
+  { name: "Favorites", href: "/favorites", icon: Heart },
+  { name: "My Orders", href: "/orders", icon: ClipboardList },
+  { name: "Profile", href: "/profile", icon: User },
 ];
+
+function NavLinkContent({ link, showBadge, badgeCount }: { link: typeof navLinks[0]; showBadge: boolean; badgeCount: number }) {
+  const Icon = link.icon;
+  
+  return (
+    <>
+      {Icon && <Icon className="h-4 w-4" />}
+      <span>{link.name}</span>
+      {showBadge && badgeCount > 0 && (
+        <span className="absolute -right-6 top-0 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white">
+          {badgeCount > 9 ? "9+" : badgeCount}
+        </span>
+      )}
+    </>
+  );
+}
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -72,20 +88,11 @@ export function Navbar() {
                     link.name === "Favorites" && "whitespace-nowrap",
                   )}
                 >
-                  {link.name === "Favorites" && (
-                    <>
-                      <Heart className="h-4 w-4" />
-                      {link.name}
-                      {favoritesCount > 0 && (
-                        <span className="absolute -right-6 top-0 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white">
-                          {favoritesCount > 9 ? "9+" : favoritesCount}
-                        </span>
-                      )}
-                    </>
-                  )}
-                  {link.name === "My Orders" && <ClipboardList className="h-4 w-4 flex-shrink-0" />}
-                  {link.name === "Profile" && <User className="h-4 w-4" />}
-                  {!link.name.includes("Favorites") && !link.name.includes("My Orders") && !link.name.includes("Profile") && link.name}
+                  <NavLinkContent 
+                    link={link} 
+                    showBadge={link.name === "Favorites"} 
+                    badgeCount={favoritesCount} 
+                  />
                 </Link>
               ))}
             </div>
@@ -209,30 +216,11 @@ export function Navbar() {
                   onClick={() => setIsOpen(false)}
                   className="flex items-center gap-2 rounded-lg px-4 py-3 text-base font-medium text-foreground transition-colors hover:bg-muted"
                 >
-                  {link.name === "Favorites" && (
-                    <>
-                      <Heart className="h-5 w-5" />
-                      {link.name}
-                      {favoritesCount > 0 && (
-                        <span className="ml-auto flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white">
-                          {favoritesCount > 9 ? "9+" : favoritesCount}
-                        </span>
-                      )}
-                    </>
-                  )}
-                  {link.name === "My Orders" && (
-                    <>
-                      <ClipboardList className="h-5 w-5" />
-                      {link.name}
-                    </>
-                  )}
-                  {link.name === "Profile" && (
-                    <>
-                      <User className="h-5 w-5" />
-                      {link.name}
-                    </>
-                  )}
-                  {!link.name.includes("Favorites") && !link.name.includes("My Orders") && !link.name.includes("Profile") && link.name}
+                  <NavLinkContent 
+                    link={link} 
+                    showBadge={link.name === "Favorites"} 
+                    badgeCount={favoritesCount} 
+                  />
                 </Link>
               ))}
               
