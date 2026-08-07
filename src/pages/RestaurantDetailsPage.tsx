@@ -202,7 +202,7 @@ export default function RestaurantDetailsPage() {
     );
   }
 
-  const currentRestaurant = restaurant!;
+  const currentRestaurant = restaurant;
   const reviews = generateReviews(currentRestaurant.name, currentRestaurant.rating ?? 0);
 
   // Similar restaurants -- disabled pending Supabase migration
