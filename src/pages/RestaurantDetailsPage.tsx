@@ -228,6 +228,8 @@ export default function RestaurantDetailsPage() {
     };
 
     // Add to cart with restaurant info
+    console.log("RestaurantDetails item:", item);
+    console.log("RestaurantDetails price:", item.price, typeof item.price);
     addItem(cartItem, {
       id: currentRestaurant.id,
       name: currentRestaurant.name,

@@ -205,6 +205,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addItem = useCallback(
     async (item: MenuItem, rest: Restaurant) => {
+      console.log("CartContext received:", item.price, typeof item.price);
       if (!supabase || !user) return;
 
       try {
