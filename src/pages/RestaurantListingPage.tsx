@@ -1,42 +1,65 @@
 import { useState, useMemo, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Search, X, SlidersHorizontal, ChevronDown } from "lucide-react";
+import { Search, X, SlidersHorizontal, ChevronDown, RefreshCw } from "lucide-react";
 import { RestaurantCard } from "@/components/RestaurantCard";
 import { FilterDrawer, type FilterState } from "@/components/FilterDrawer";
 import { Pagination } from "@/components/Pagination";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/Button";
-import restaurants from "@/data/restaurants.json";
+import { LoadingSkeleton } from "@/components/LoadingSkeleton";
+import {
+  fetchRestaurants,
+  type Restaurant,
+  parseRestaurantForDisplay,
+} from "@/services/restaurants";
 
-// ─── Safe parsers for formatted strings ──────────────────────────────────────
+// ─── Categories ───────────────────────────────────────────────────────────────
 
-function parseDeliveryTime(v?: string): number {
-  if (!v) return Infinity;
-  const m = v.match(/(\d+)/);
-  return m ? parseInt(m[1], 10) : Infinity;
+const CATEGORIES = [
+  "All", "American", "Italian", "Japanese", "Mexican",
+  "Chinese", "Indian", "Mediterranean", "BBQ", "Thai", "French",
+];
+
+function categoryMatches(cuisine: string, category: string): boolean {
+  if (category === "All") return true;
+  return cuisine.toLowerCase().includes(category.toLowerCase());
 }
 
-function parseDeliveryFee(v?: string): number {
-  if (!v) return Infinity;
-  const m = v.replace(/[₹,]/g, "").match(/(\d+)/);
-  return m ? parseInt(m[1], 10) : Infinity;
+// ─── Sort ─────────────────────────────────────────────────────────────────────
+
+type SortKey = "recommended" | "rating_desc" | "delivery_asc" | "price_asc" | "distance_asc";
+
+const SORT_OPTIONS: { label: string; value: SortKey }[] = [
+  { label: "Recommended", value: "recommended" },
+  { label: "Rating: High to Low", value: "rating_desc" },
+  { label: "Delivery Time: Fastest", value: "delivery_asc" },
+  { label: "Price: Low to High", value: "price_asc" },
+  { label: "Distance: Nearest", value: "distance_asc" },
+];
+
+function sortRestaurants(list: RestaurantDisplay[], key: SortKey): RestaurantDisplay[] {
+  const sorted = [...list];
+  switch (key) {
+    case "rating_desc":
+      return sorted.sort((a, b) => b.rating - a.rating);
+    case "delivery_asc":
+      return sorted.sort((a, b) => a._deliveryMinutes - b._deliveryMinutes);
+    case "price_asc":
+      return sorted.sort((a, b) => a._priceForTwoNum - b._priceForTwoNum);
+    case "distance_asc":
+      return sorted.sort((a, b) => a._distanceNum - b._distanceNum);
+    default:
+      return sorted.sort((a, b) => {
+        if (a.featured && !b.featured) return -1;
+        if (!a.featured && b.featured) return 1;
+        return b.rating - a.rating;
+      });
+  }
 }
 
-function parseDistance(v?: string): number {
-  if (!v) return Infinity;
-  const m = v.match(/([\d.]+)/);
-  return m ? parseFloat(m[1]) : Infinity;
-}
+// ─── Restaurant display type ─────────────────────────────────────────────────
 
-function parsePriceForTwo(v?: string): number {
-  if (!v) return Infinity;
-  const m = v.replace(/[₹,]/g, "").match(/(\d+)/);
-  return m ? parseInt(m[1], 10) : Infinity;
-}
-
-// ─── Restaurant with parsed numerics ─────────────────────────────────────────
-
-interface Restaurant {
+interface RestaurantDisplay {
   id: string;
   name: string;
   cuisine: string;
@@ -57,62 +80,28 @@ interface Restaurant {
   _priceForTwoNum: number;
 }
 
-function toRestaurant(r: (typeof restaurants)[number]): Restaurant {
+function toRestaurant(r: Restaurant): RestaurantDisplay {
+  const parsed = parseRestaurantForDisplay(r);
   return {
-    ...r,
-    reviewCount: r.reviewCount ?? 0,
-    featured: r.featured ?? false,
-    veg: r.veg ?? false,
-    open: r.open ?? true,
-    _deliveryMinutes: parseDeliveryTime(r.deliveryTime),
-    _deliveryFeeNum: parseDeliveryFee(r.deliveryFee),
-    _distanceNum: parseDistance(r.distance),
-    _priceForTwoNum: parsePriceForTwo(r.priceForTwo),
+    id: parsed.id,
+    name: parsed.name,
+    cuisine: parsed.cuisine || "Various",
+    rating: parsed.rating ?? 4.0,
+    reviewCount: parsed.reviewCount,
+    deliveryTime: parsed.deliveryTime,
+    deliveryFee: parsed.deliveryFee,
+    distance: parsed.distance,
+    priceForTwo: parsed.priceForTwo,
+    image: parsed.image,
+    logo: parsed.logo,
+    featured: parsed.featured,
+    veg: parsed.veg,
+    open: parsed.open,
+    _deliveryMinutes: parsed._deliveryMinutes,
+    _deliveryFeeNum: parsed._deliveryFeeNum,
+    _distanceNum: parsed._distanceNum,
+    _priceForTwoNum: parsed._priceForTwoNum,
   };
-}
-
-// ─── Categories ───────────────────────────────────────────────────────────────
-
-const CATEGORIES = [
-  "All", "South Indian", "North Indian", "Biryani",
-  "Pizza", "Burger", "Chinese", "Fast Food", "Desserts",
-];
-
-function categoryMatches(cuisine: string, category: string): boolean {
-  if (category === "All") return true;
-  return cuisine.toLowerCase().includes(category.toLowerCase());
-}
-
-// ─── Sort ─────────────────────────────────────────────────────────────────────
-
-type SortKey = "recommended" | "rating_desc" | "delivery_asc" | "price_asc" | "distance_asc";
-
-const SORT_OPTIONS: { label: string; value: SortKey }[] = [
-  { label: "Recommended", value: "recommended" },
-  { label: "Rating: High to Low", value: "rating_desc" },
-  { label: "Delivery Time: Fastest", value: "delivery_asc" },
-  { label: "Price: Low to High", value: "price_asc" },
-  { label: "Distance: Nearest", value: "distance_asc" },
-];
-
-function sortRestaurants(list: Restaurant[], key: SortKey): Restaurant[] {
-  const sorted = [...list];
-  switch (key) {
-    case "rating_desc":
-      return sorted.sort((a, b) => b.rating - a.rating);
-    case "delivery_asc":
-      return sorted.sort((a, b) => a._deliveryMinutes - b._deliveryMinutes);
-    case "price_asc":
-      return sorted.sort((a, b) => a._priceForTwoNum - b._priceForTwoNum);
-    case "distance_asc":
-      return sorted.sort((a, b) => a._distanceNum - b._distanceNum);
-    default:
-      return sorted.sort((a, b) => {
-        if (a.featured && !b.featured) return -1;
-        if (!a.featured && b.featured) return 1;
-        return b.rating - a.rating;
-      });
-  }
 }
 
 // ─── Page component ───────────────────────────────────────────────────────────
@@ -136,15 +125,41 @@ export default function RestaurantListingPage() {
     freeDelivery: false,
   });
 
-  const allRestaurants = useMemo(() => restaurants.map(toRestaurant), []);
+  // Fetch restaurants from Supabase
+  const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchData = async () => {
+    setLoading(true);
+    setError(null);
+    const { data, error: fetchError } = await fetchRestaurants();
+    if (fetchError) {
+      setError(fetchError);
+    } else {
+      setRestaurants(data || []);
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const allRestaurants = useMemo(
+    () => restaurants.map(toRestaurant),
+    [restaurants]
+  );
 
   const availableCuisines = useMemo(() => {
     const set = new Set<string>();
     restaurants.forEach((r) => {
-      r.cuisine.split(",").forEach((c) => set.add(c.trim()));
+      if (r.cuisine) {
+        r.cuisine.split(",").forEach((c) => set.add(c.trim()));
+      }
     });
     return Array.from(set).sort();
-  }, []);
+  }, [restaurants]);
 
   const activeFilterCount = useMemo(() => {
     return (
@@ -229,6 +244,48 @@ export default function RestaurantListingPage() {
     });
     setSelectedCategory("All");
     setSearchQuery("");
+  }
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background pb-20 lg:pb-0">
+        <div className="container mx-auto px-4 py-8">
+          <div className="mb-6">
+            <h1 className="mb-1 text-2xl font-bold text-foreground">Restaurants</h1>
+            <p className="text-sm text-muted-foreground">Loading restaurants...</p>
+          </div>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <LoadingSkeleton key={i} className="h-80 w-full rounded-2xl" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="min-h-screen bg-background pb-20 lg:pb-0">
+        <div className="container mx-auto px-4 py-8">
+          <EmptyState
+            title="Failed to load restaurants"
+            description={error}
+            icon="error"
+            actionLabel="Try Again"
+            onAction={fetchData}
+          />
+          <div className="mt-4 flex justify-center">
+            <Button onClick={fetchData} variant="outline" className="gap-2">
+              <RefreshCw className="h-4 w-4" />
+              Retry
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
