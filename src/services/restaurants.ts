@@ -1,4 +1,4 @@
-import { db } from "@doable/data";
+import { supabase } from "@/supabase/client";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -94,20 +94,27 @@ export function parseRestaurantForDisplay(r: Restaurant): RestaurantWithParsed {
   };
 }
 
-// ─── Data fetching ─────────────────────────────────────────────────────────────
+// ─── Data fetching via Supabase ───────────────────────────────────────────────
 
 export async function fetchRestaurants(): Promise<{
   data: Restaurant[];
   error: string | null;
 }> {
   try {
-    const result = await db.query<Restaurant>(
-      "SELECT * FROM restaurants ORDER BY rating DESC, name ASC"
-    );
-    if (!result.ok) {
-      return { data: [], error: result.error?.message || "Failed to fetch restaurants" };
+    if (!supabase) {
+      return { data: [], error: "Supabase client not initialized" };
     }
-    return { data: result.rows || [], error: null };
+
+    const { data, error } = await supabase
+      .from("restaurants")
+      .select("*")
+      .order("rating", { ascending: false })
+      .order("name", { ascending: true });
+
+    if (error) {
+      return { data: [], error: error.message };
+    }
+    return { data: data || [], error: null };
   } catch (err) {
     return { data: [], error: err instanceof Error ? err.message : "Unknown error" };
   }
@@ -117,14 +124,20 @@ export async function fetchRestaurantById(
   id: string
 ): Promise<{ data: Restaurant | null; error: string | null }> {
   try {
-    const result = await db.query<Restaurant>(
-      "SELECT * FROM restaurants WHERE id = $1",
-      [id]
-    );
-    if (!result.ok) {
-      return { data: null, error: result.error?.message || "Failed to fetch restaurant" };
+    if (!supabase) {
+      return { data: null, error: "Supabase client not initialized" };
     }
-    return { data: result.rows?.[0] || null, error: null };
+
+    const { data, error } = await supabase
+      .from("restaurants")
+      .select("*")
+      .eq("id", id)
+      .single();
+
+    if (error) {
+      return { data: null, error: error.message };
+    }
+    return { data: data || null, error: null };
   } catch (err) {
     return { data: null, error: err instanceof Error ? err.message : "Unknown error" };
   }
@@ -134,14 +147,20 @@ export async function searchRestaurants(
   query: string
 ): Promise<{ data: Restaurant[]; error: string | null }> {
   try {
-    const result = await db.query<Restaurant>(
-      "SELECT * FROM restaurants WHERE LOWER(name) LIKE LOWER($1) OR LOWER(cuisine) LIKE LOWER($1) ORDER BY rating DESC",
-      [`%${query}%`]
-    );
-    if (!result.ok) {
-      return { data: [], error: result.error?.message || "Failed to search restaurants" };
+    if (!supabase) {
+      return { data: [], error: "Supabase client not initialized" };
     }
-    return { data: result.rows || [], error: null };
+
+    const { data, error } = await supabase
+      .from("restaurants")
+      .select("*")
+      .or(`name.ilike.%${query}%,cuisine.ilike.%${query}%`)
+      .order("rating", { ascending: false });
+
+    if (error) {
+      return { data: [], error: error.message };
+    }
+    return { data: data || [], error: null };
   } catch (err) {
     return { data: [], error: err instanceof Error ? err.message : "Unknown error" };
   }
@@ -151,14 +170,20 @@ export async function fetchRestaurantsByCuisine(
   cuisine: string
 ): Promise<{ data: Restaurant[]; error: string | null }> {
   try {
-    const result = await db.query<Restaurant>(
-      "SELECT * FROM restaurants WHERE LOWER(cuisine) LIKE LOWER($1) ORDER BY rating DESC",
-      [`%${cuisine}%`]
-    );
-    if (!result.ok) {
-      return { data: [], error: result.error?.message || "Failed to fetch restaurants" };
+    if (!supabase) {
+      return { data: [], error: "Supabase client not initialized" };
     }
-    return { data: result.rows || [], error: null };
+
+    const { data, error } = await supabase
+      .from("restaurants")
+      .select("*")
+      .ilike("cuisine", `%${cuisine}%`)
+      .order("rating", { ascending: false });
+
+    if (error) {
+      return { data: [], error: error.message };
+    }
+    return { data: data || [], error: null };
   } catch (err) {
     return { data: [], error: err instanceof Error ? err.message : "Unknown error" };
   }

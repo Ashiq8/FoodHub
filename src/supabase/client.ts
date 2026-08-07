@@ -7,7 +7,7 @@ export const supabase =
   supabaseUrl && supabaseAnonKey
     ? createClient(supabaseUrl, supabaseAnonKey, {
         auth: {
-          persistSession: true,
+          persistSession: false,
           autoRefreshToken: true,
           detectSessionInUrl: false,
         },
