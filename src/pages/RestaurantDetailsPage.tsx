@@ -212,6 +212,7 @@ export default function RestaurantDetailsPage() {
   }> = [];
 
   function handleAddToCart(item: MenuItem) {
+    if (!restaurant) return;
     // Convert to cart menu item format
     const cartItem: CartMenuItem = {
       id: item.id,
@@ -246,6 +247,7 @@ export default function RestaurantDetailsPage() {
   }
 
   function handleShare() {
+    if (!restaurant) return;
     if (navigator.share) {
       navigator.share({
         title: restaurant.name,
