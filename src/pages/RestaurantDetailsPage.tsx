@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   Star, Clock, Truck, MapPin, Heart, Share2, ArrowLeft,
@@ -10,6 +10,8 @@ import { Button } from "@/components/Button";
 import { RestaurantCard } from "@/components/RestaurantCard";
 import restaurants from "@/data/restaurants.json";
 import menuItems from "@/data/menu-items.json";
+import { fetchMenuItemsByRestaurant, type MenuCategory } from "@/services/menuItems";
+
 import { useCart, type MenuItem as CartMenuItem } from "@/contexts/CartContext";
 import { useFavorites } from "@/contexts/FavoritesContext";
 
@@ -128,6 +130,30 @@ export default function RestaurantDetailsPage() {
 
   const [addedItems, setAddedItems] = useState<Set<string>>(new Set());
   const [expandedCategory, setExpandedCategory] = useState<string | null>("Recommended");
+
+  // Menu data from Supabase
+  const [_supabaseMenuCategories, _setSupabaseMenuCategories] = useState<MenuCategory[]>([]);
+  const [_menuLoading, _setMenuLoading] = useState(false);
+  const [_menuError, _setMenuError] = useState<string | null>(null);
+
+  // Fetch menu items from Supabase
+  useEffect(() => {
+    if (!id) return;
+    
+    const loadMenu = async () => {
+      _setMenuLoading(true);
+      try {
+        const data = await fetchMenuItemsByRestaurant(id);
+        _setSupabaseMenuCategories(data);
+      } catch (err) {
+        _setMenuError(err instanceof Error ? err.message : "Failed to load menu");
+      } finally {
+        _setMenuLoading(false);
+      }
+    };
+    
+    loadMenu();
+  }, [id]);
 
   if (!restaurant) {
     return (
