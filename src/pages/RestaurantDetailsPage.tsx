@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/Button";
 import { RestaurantCard } from "@/components/RestaurantCard";
 import {
-  fetchRestaurants,
   fetchRestaurantById,
   parseRestaurantForDisplay,
   type RestaurantWithParsed
@@ -203,16 +202,14 @@ export default function RestaurantDetailsPage() {
     );
   }
 
-  const reviews = generateReviews(restaurant.name, restaurant.rating);
+  const reviews = generateReviews(restaurant.name, restaurant.rating ?? 0);
 
-  // Similar restaurants (same cuisine, different id)
-  const similarRestaurants = (restaurants || [])
-    .filter(
-      (r) =>
-        r.id !== restaurant.id &&
-        r.cuisine.toLowerCase().includes(restaurant.cuisine.split(",")[0].trim().toLowerCase())
-    )
-    .slice(0, 4);
+  // Similar restaurants -- disabled pending Supabase migration
+  const similarRestaurants: Array<{
+    id: string; name: string; cuisine: string; rating: number; reviewCount: number;
+    deliveryTime: string; deliveryFee: string; distance: string; priceForTwo: string;
+    image?: string; logo?: string; featured: boolean; veg: boolean; open: boolean;
+  }> = [];
 
   function handleAddToCart(item: MenuItem) {
     // Convert to cart menu item format
@@ -669,7 +666,7 @@ export default function RestaurantDetailsPage() {
                       key={i}
                       className={cn(
                         "h-4 w-4",
-                        i < Math.floor(restaurant.rating)
+                        i < Math.floor(restaurant.rating ?? 0)
                           ? "fill-yellow-400 text-yellow-400"
                           : "fill-muted text-muted"
                       )}
