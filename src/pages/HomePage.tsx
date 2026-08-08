@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Search,
   MapPin,
@@ -155,6 +155,16 @@ export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("Restaurants");
   const [location] = useState("New York, NY");
+  const navigate = useNavigate();
+
+  function handleFindFood() {
+    const q = searchQuery.trim();
+    if (q) {
+      navigate(`/restaurants?q=${encodeURIComponent(q)}`);
+    } else {
+      navigate("/restaurants");
+    }
+  }
 
   // Fetch restaurants from Supabase
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
@@ -211,10 +221,11 @@ export default function HomePage() {
                   placeholder="Enter delivery address"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") handleFindFood(); }}
                   className="w-full rounded-xl border border-input bg-background py-3 pl-12 pr-4 text-sm shadow-sm transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </div>
-              <Button size="lg" className="shrink-0">
+              <Button size="lg" className="shrink-0" onClick={handleFindFood}>
                 Find Food
               </Button>
             </div>

@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Search, X, SlidersHorizontal, ChevronDown, RefreshCw } from "lucide-react";
 import { RestaurantCard } from "@/components/RestaurantCard";
 import { FilterDrawer, type FilterState } from "@/components/FilterDrawer";
@@ -109,7 +109,8 @@ function toRestaurant(r: Restaurant): RestaurantDisplay {
 const ITEMS_PER_PAGE = 12;
 
 export default function RestaurantListingPage() {
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchParams] = useSearchParams();
+  const [searchQuery, setSearchQuery] = useState(searchParams.get("q") || "");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [sortBy, setSortBy] = useState<SortKey>("recommended");
   const [currentPage, setCurrentPage] = useState(1);

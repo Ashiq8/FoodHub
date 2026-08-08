@@ -6,8 +6,8 @@
 5 silly config load:file:/usr/etc/npmrc
 6 verbose title npm exec tsc --noEmit
 7 verbose argv "exec" "--" "tsc" "--noEmit"
-8 verbose logfile logs-max:10 dir:/work/.npm/_logs/2026-08-07T17_11_44_335Z-
-9 verbose logfile /work/.npm/_logs/2026-08-07T17_11_44_335Z-debug-0.log
+8 verbose logfile logs-max:10 dir:/work/.npm/_logs/2026-08-08T15_46_01_724Z-
+9 verbose logfile /work/.npm/_logs/2026-08-08T15_46_01_724Z-debug-0.log
 10 silly logfile start cleaning logs, removing 1 files
 11 silly logfile done cleaning log files
 12 verbose cwd /work
