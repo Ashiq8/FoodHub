@@ -4,15 +4,15 @@
 3 silly config load:file:/usr/lib/node_modules/npm/npmrc
 4 silly config load:file:/work/.npmrc
 5 silly config load:file:/usr/etc/npmrc
-6 verbose title npm exec playwright install chromium
-7 verbose argv "exec" "--" "playwright" "install" "chromium"
-8 verbose logfile logs-max:10 dir:/work/.npm/_logs/2026-08-07T17_20_03_349Z-
-9 verbose logfile /work/.npm/_logs/2026-08-07T17_20_03_349Z-debug-0.log
+6 verbose title npm exec tsc --noEmit
+7 verbose argv "exec" "--" "tsc" "--noEmit"
+8 verbose logfile logs-max:10 dir:/work/.npm/_logs/2026-08-08T15_49_17_990Z-
+9 verbose logfile /work/.npm/_logs/2026-08-08T15_49_17_990Z-debug-0.log
 10 silly logfile start cleaning logs, removing 1 files
 11 silly logfile done cleaning log files
 12 verbose cwd /work
 13 verbose os Linux 6.8.0-100-generic
 14 verbose node v22.22.3
 15 verbose npm  v10.9.8
-16 verbose exit 1
-17 verbose code 1
+16 verbose exit 0
+17 info ok

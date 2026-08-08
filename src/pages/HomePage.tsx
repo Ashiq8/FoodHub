@@ -154,7 +154,7 @@ const demoLoadingRestaurants = [
 export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("Restaurants");
-  const [location] = useState("New York, NY");
+  const [location] = useState("Puducherry, India");
   const navigate = useNavigate();
 
   function handleFindFood() {
