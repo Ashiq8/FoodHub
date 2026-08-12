@@ -503,22 +503,5 @@ The most important outcome was not only the final application, but also the expe
 
 The project helped me understand the practical challenges involved in building and integrating modern web applications with APIs, authentication systems, databases, and AI/MCP-based tools.
 
----
-
-## Repository
-
-**GitHub Repository:**
-`[ADD YOUR GITHUB REPOSITORY LINK HERE]`
-
-## Project Demonstration
-
-**Demo Video:**
-`[ADD YOUR DEMO VIDEO LINK HERE]`
-
----
-
-## Author
-
-**Syed Ashique**
 B.Tech – Artificial Intelligence and Data Science
 Internship Project — FoodHub / Doable AI
